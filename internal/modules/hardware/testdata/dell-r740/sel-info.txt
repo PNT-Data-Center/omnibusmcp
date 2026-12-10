@@ -1,0 +1,9 @@
+SEL Information
+Version          : 1.5 (v1.5, v2 compliant)
+Entries          : 5
+Free Space       : 16304 bytes 
+Percent Used     : 0%
+Last Add Time    : 11/26/26 10:08:28 CET
+Last Del Time    : 04/14/26 08:45:34 CEST
+Overflow         : false
+Supported Cmds   : 'Reserve' 

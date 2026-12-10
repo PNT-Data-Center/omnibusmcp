@@ -19,6 +19,22 @@ sudo ./omnibusmcp install --tier 1 --listen 192.0.2.10:8765 --allow-insecure-rem
 
 Jeśli plik konfiguracji już istnieje, `install` z `--listen`, `--tier`, `--modules` lub `--allow-insecure-remote` kończy się błędem, zamiast pominąć te ustawienia; `--force` zapisuje config od nowa (token zostaje).
 
+## Moduł hardware (BMC i dyski)
+
+Na hoście z kontrolerem zarządzania (BMC, np. iDRAC) albo na fizycznym serwerze z dyskami `install` przygotowuje dostęp modułu [hardware](modules/hardware.md) do czujników, rejestru zdarzeń i SMART dysków:
+
+- instaluje `ipmitool` (gdy jest BMC) i `smartmontools` (gdy są dyski, `hardware.smart` nie jest `false` i nie ma `smartctl`) z repozytorium dystrybucji (`apt-get --no-install-recommends`, `dnf`, `zypper`), bez zalecanych pakietów (Debian zaleca `openipmi`, który dodaje własną usługę). Pakiet `smartmontools` w Debianie włącza `smartd`, który co 30 minut sprawdza dyski i wysyła pocztę do root przy problemach. Błąd instalacji to ostrzeżenie, a instalacja trwa dalej;
+- ładuje sterownik `ipmi_devintf`, jeśli nie jest załadowany, i zapisuje `/etc/modules-load.d/omnibusmcp-ipmi.conf`, żeby ładował się po restarcie;
+- zapisuje drop-in `/etc/systemd/system/omnibusmcp.service.d/hardware.conf`, składany z części: BMC (`BindPaths=-/dev/ipmi0`, `DeviceAllow=/dev/ipmi0 rw`), kontroler MegaRAID/PERC, dyski bezpośrednie i NVMe. Części dyskowe mogą dodać capabilities (CAP_SYS_ADMIN, CAP_SYS_RAWIO); szczegóły w [module hardware](modules/hardware.md#instalacja-i-uprawnienia).
+
+Gdy nie ma BMC ani dysków, moduł `hardware` nie jest włączony w `modules` albo `hardware.ipmi` i `hardware.smart` mają wartość `false`, install usuwa drop-in. Po zmianie przełączników w `config.yaml` uruchom `omnibusmcp install`. `--no-packages` pomija instalację pakietów (pozostałe kroki są wykonywane):
+
+```bash
+sudo omnibusmcp install --no-packages
+```
+
+`uninstall` usuwa drop-in i plik `modules-load`, ale nie odinstalowuje `ipmitool` ani `smartmontools`. `upgrade` wywołuje install nowej binarki, więc powtarza te kroki. Po zainstalowaniu pakietu lub zmianie dostępu do urządzenia uruchom usługę ponownie: `sudo systemctl restart omnibusmcp`.
+
 Po instalacji:
 
 ```bash

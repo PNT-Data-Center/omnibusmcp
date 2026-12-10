@@ -49,8 +49,11 @@ Author: ` + author + `
 Usage:
   omnibusmcp serve     [--config PATH]      run the MCP server
   omnibusmcp install   [--tier N] [--modules auto|m1,m2] [--listen ADDR] [--force] [--allow-insecure-remote]
+                       [--no-packages]
                                             install and start the systemd service
-                                            (a non-loopback --listen gets a TLS certificate)
+                                            (a non-loopback --listen gets a TLS certificate;
+                                            on a physical server also installs ipmitool
+                                            and smartmontools unless --no-packages)
   omnibusmcp uninstall [--purge]            stop and remove the service
   omnibusmcp status    [--config PATH]      service state and MCP endpoint (exit 0 running, 3 stopped, 4 not installed)
   omnibusmcp detect    [--config PATH]      show detected and enabled modules
@@ -213,6 +216,7 @@ func runInstall(args []string) error {
 	listen := fs.String("listen", config.DefaultListen, "listen address; a non-loopback address gets a TLS certificate")
 	force := fs.Bool("force", false, "overwrite an existing config file")
 	insecure := fs.Bool("allow-insecure-remote", false, "serve a non-loopback address over plain HTTP (no certificate)")
+	noPackages := fs.Bool("no-packages", false, "do not install distribution packages the modules use (ipmitool, smartmontools on a physical server)")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -234,7 +238,7 @@ func runInstall(args []string) error {
 		// An existing config is kept; flags meant for it would be silently lost.
 		var set []string
 		fs.Visit(func(f *flag.Flag) {
-			if f.Name != "force" {
+			if f.Name != "force" && f.Name != "no-packages" {
 				set = append(set, "--"+f.Name)
 			}
 		})
@@ -243,7 +247,7 @@ func runInstall(args []string) error {
 		}
 	}
 
-	o := install.Options{Tier: *tierN, Modules: list, Listen: *listen, Force: *force, AllowInsecureRemote: *insecure, Out: os.Stdout}
+	o := install.Options{Tier: *tierN, Modules: list, Listen: *listen, Force: *force, AllowInsecureRemote: *insecure, NoPackages: *noPackages, Out: os.Stdout}
 	probe := config.Default()
 	probe.Listen = *listen
 	o.TLS = !probe.ListenIsLoopback() && !*insecure

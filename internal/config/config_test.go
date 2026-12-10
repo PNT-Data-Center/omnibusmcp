@@ -57,6 +57,39 @@ func TestValidate(t *testing.T) {
 	}
 }
 
+func TestHardwareSection(t *testing.T) {
+	dir := t.TempDir()
+	for body, want := range map[string]string{
+		"":                           HardwareAuto,
+		"hardware:\n  ipmi: false\n": HardwareOff,
+		"hardware:\n  ipmi: auto\n":  HardwareAuto,
+	} {
+		p := filepath.Join(dir, "c.yaml")
+		os.WriteFile(p, []byte(body), 0o600)
+		cfg, _, err := Load(p)
+		if err != nil || cfg.Hardware.IPMI != want || cfg.Hardware.IPMIEnabled() != (want == HardwareAuto) {
+			t.Errorf("%q: %v %+v", body, err, cfg)
+		}
+	}
+	p := filepath.Join(dir, "c.yaml")
+	for _, body := range []string{"hardware:\n  ipmi: on\n", "hardware:\n  smart: yes\n", "hardware:\n  smart_sys_admin: maybe\n"} {
+		os.WriteFile(p, []byte(body), 0o600)
+		if _, _, err := Load(p); err == nil {
+			t.Errorf("%q accepted", body)
+		}
+	}
+	os.WriteFile(p, []byte("hardware:\n  smart: false\n"), 0o600)
+	cfg, _, err := Load(p)
+	if err != nil || cfg.Hardware.SMARTEnabled() || cfg.Hardware.SMARTSysAdminEnabled() || !cfg.Hardware.IPMIEnabled() {
+		t.Errorf("smart: false: %v %+v", err, cfg.Hardware)
+	}
+	os.WriteFile(p, []byte("hardware:\n  smart_sys_admin: false\n"), 0o600)
+	cfg, _, err = Load(p)
+	if err != nil || !cfg.Hardware.SMARTEnabled() || cfg.Hardware.SMARTSysAdminEnabled() {
+		t.Errorf("smart_sys_admin: false: %v %+v", err, cfg.Hardware)
+	}
+}
+
 func TestCephSection(t *testing.T) {
 	dir := t.TempDir()
 	for body, want := range map[string]string{

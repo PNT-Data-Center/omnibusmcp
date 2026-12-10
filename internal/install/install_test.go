@@ -14,12 +14,14 @@ import (
 func testPaths(t *testing.T) Paths {
 	d := t.TempDir()
 	return Paths{
-		Bin:        filepath.Join(d, "bin", "omnibusmcp"),
-		Unit:       filepath.Join(d, "omnibusmcp.service"),
-		RenewUnit:  filepath.Join(d, "omnibusmcp-tls-renew.service"),
-		RenewTimer: filepath.Join(d, "omnibusmcp-tls-renew.timer"),
-		ConfigDir:  filepath.Join(d, "etc"),
-		LogDir:     filepath.Join(d, "log"),
+		Bin:         filepath.Join(d, "bin", "omnibusmcp"),
+		Unit:        filepath.Join(d, "omnibusmcp.service"),
+		RenewUnit:   filepath.Join(d, "omnibusmcp-tls-renew.service"),
+		RenewTimer:  filepath.Join(d, "omnibusmcp-tls-renew.timer"),
+		ConfigDir:   filepath.Join(d, "etc"),
+		LogDir:      filepath.Join(d, "log"),
+		DropIn:      filepath.Join(d, "omnibusmcp.service.d", "hardware.conf"),
+		ModulesLoad: filepath.Join(d, "modules-load.d", "omnibusmcp-ipmi.conf"),
 	}
 }
 

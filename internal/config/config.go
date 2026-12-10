@@ -39,9 +39,42 @@ type Config struct {
 	// AllowInsecureRemote permits a non-loopback listener without TLS.
 	AllowInsecureRemote bool `yaml:"allow_insecure_remote"`
 	// AuditLog is the JSON-lines audit file; "-" means stderr.
-	AuditLog string `yaml:"audit_log"`
-	Limits   Limits `yaml:"limits"`
-	Ceph     Ceph   `yaml:"ceph"`
+	AuditLog string   `yaml:"audit_log"`
+	Limits   Limits   `yaml:"limits"`
+	Ceph     Ceph     `yaml:"ceph"`
+	Hardware Hardware `yaml:"hardware"`
+}
+
+// Hardware configures the hardware module. Each switch is "auto" or
+// "false"; "omnibusmcp install" grants the service only the device access
+// the enabled parts need.
+type Hardware struct {
+	// IPMI: read the BMC when the host has one.
+	IPMI string `yaml:"ipmi"`
+	// SMART: read the health of physical disks with smartctl.
+	SMART string `yaml:"smart"`
+	// SMARTSysAdmin: grant CAP_SYS_ADMIN where SMART needs it (NVMe health
+	// log, disks behind a MegaRAID/PERC controller). It also allows
+	// commands that reconfigure the RAID controller; the module never sends
+	// them.
+	SMARTSysAdmin string `yaml:"smart_sys_admin"`
+}
+
+// Hardware switch values.
+const (
+	HardwareAuto = "auto"
+	HardwareOff  = "false"
+)
+
+// IPMIEnabled reports whether the hardware module may query the BMC.
+func (h Hardware) IPMIEnabled() bool { return h.IPMI != HardwareOff }
+
+// SMARTEnabled reports whether the hardware module may read disk health.
+func (h Hardware) SMARTEnabled() bool { return h.SMART != HardwareOff }
+
+// SMARTSysAdminEnabled reports whether SMART may use CAP_SYS_ADMIN.
+func (h Hardware) SMARTSysAdminEnabled() bool {
+	return h.SMARTEnabled() && h.SMARTSysAdmin != HardwareOff
 }
 
 // Ceph configures the ceph module. Empty paths mean the default locations.
@@ -100,7 +133,8 @@ func Default() *Config {
 			HealthTimeout:  30 * time.Second,
 			MaxOutputBytes: 64 * 1024,
 		},
-		Ceph: Ceph{Cluster: CephClusterAuto},
+		Ceph:     Ceph{Cluster: CephClusterAuto},
+		Hardware: Hardware{IPMI: HardwareAuto, SMART: HardwareAuto, SMARTSysAdmin: HardwareAuto},
 	}
 }
 
@@ -156,6 +190,15 @@ func (c *Config) Validate() error {
 	case CephClusterAuto, CephClusterOff:
 	default:
 		return fmt.Errorf("ceph.cluster %q: expected auto or false", c.Ceph.Cluster)
+	}
+	for name, v := range map[string]*string{"ipmi": &c.Hardware.IPMI, "smart": &c.Hardware.SMART, "smart_sys_admin": &c.Hardware.SMARTSysAdmin} {
+		switch *v {
+		case "":
+			*v = HardwareAuto
+		case HardwareAuto, HardwareOff:
+		default:
+			return fmt.Errorf("hardware.%s %q: expected auto or false", name, *v)
+		}
 	}
 	for name, p := range map[string]string{"ceph.conf": c.Ceph.Conf, "ceph.keyring": c.Ceph.Keyring} {
 		if p != "" && !filepath.IsAbs(p) {

@@ -1,0 +1,42 @@
+{
+ "_comment": "Synthetic: built from the smartctl 7.x JSON keys for NVMe (no NVMe on the sampled servers). Replace with a real sample when available.",
+ "json_format_version": [1, 0],
+ "smartctl": {"version": [7, 4], "argv": ["smartctl", "-j", "-x", "-n", "standby", "-d", "nvme", "/dev/nvme0"], "exit_status": 0},
+ "device": {"name": "/dev/nvme0", "info_name": "/dev/nvme0", "type": "nvme", "protocol": "NVMe"},
+ "model_name": "Example NVMe SSD 1.92TB",
+ "serial_number": "SERIAL900",
+ "firmware_version": "1.0.0",
+ "nvme_total_capacity": 1920383410176,
+ "user_capacity": {"blocks": 3750748848, "bytes": 1920383410176},
+ "smart_support": {"available": true, "enabled": true},
+ "smart_status": {"passed": true, "nvme": {"value": 0}},
+ "nvme_smart_health_information_log": {
+  "critical_warning": 0,
+  "temperature": 41,
+  "available_spare": 100,
+  "available_spare_threshold": 10,
+  "percentage_used": 92,
+  "data_units_read": 123456789,
+  "data_units_written": 987654321,
+  "host_reads": 1234567890,
+  "host_writes": 2345678901,
+  "controller_busy_time": 4321,
+  "power_cycles": 48,
+  "power_on_hours": 30123,
+  "unsafe_shutdowns": 12,
+  "media_errors": 0,
+  "num_err_log_entries": 3,
+  "warning_temp_time": 0,
+  "critical_comp_time": 0,
+  "temperature_sensors": [41, 45]
+ },
+ "temperature": {"current": 41, "op_limit_max": 75, "critical_limit_max": 80},
+ "power_cycle_count": 48,
+ "power_on_time": {"hours": 30123},
+ "nvme_self_test_log": {
+  "current_self_test_operation": {"value": 0, "string": "No self-test in progress"},
+  "table": [
+   {"self_test_code": {"value": 1, "string": "Short"}, "self_test_result": {"value": 0, "string": "Completed without error"}, "power_on_hours": 30000}
+  ]
+ }
+}

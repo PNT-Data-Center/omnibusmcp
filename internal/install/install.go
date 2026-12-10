@@ -19,6 +19,10 @@ import (
 	"github.com/PNT-Data-Center/omnibusmcp/internal/ui"
 )
 
+// serviceCaps is the capability bounding set of the service (ADR-021); the
+// hardware drop-in repeats it with the capabilities it adds.
+const serviceCaps = "CAP_DAC_READ_SEARCH CAP_SYS_PTRACE CAP_NET_BIND_SERVICE"
+
 // Installation paths.
 const (
 	BinPath  = "/usr/local/bin/omnibusmcp"
@@ -44,6 +48,9 @@ type Options struct {
 	TLS bool
 	// AllowInsecureRemote permits a non-loopback listener without TLS.
 	AllowInsecureRemote bool
+	// NoPackages skips installing distribution packages the modules use
+	// (ipmitool on a host with a BMC).
+	NoPackages bool
 	// BeforeStart runs after the files are written, before the service is
 	// (re)started.
 	BeforeStart func() error
@@ -62,10 +69,14 @@ func ConfigPath(p Paths) string { return filepath.Join(p.ConfigDir, "config.yaml
 // Paths is a set of installation paths; tests override it.
 type Paths struct {
 	Bin, Unit, RenewUnit, RenewTimer, ConfigDir, LogDir string
+	// DropIn grants the service the BMC device; ModulesLoad loads its
+	// driver at boot.
+	DropIn, ModulesLoad string
 }
 
 // DefaultPaths are the production locations.
-var DefaultPaths = Paths{Bin: BinPath, Unit: UnitPath, RenewUnit: RenewUnit, RenewTimer: RenewTimer, ConfigDir: ConfigDir, LogDir: LogDir}
+var DefaultPaths = Paths{Bin: BinPath, Unit: UnitPath, RenewUnit: RenewUnit, RenewTimer: RenewTimer, ConfigDir: ConfigDir, LogDir: LogDir,
+	DropIn: HardwareDropIn, ModulesLoad: IPMIModulesLoad}
 
 // Install copies the binary, writes config, token and unit, then enables
 // and (re)starts the service. It is idempotent.
@@ -75,6 +86,9 @@ func Install(o Options) error {
 	}
 	p := DefaultPaths
 	if err := Files(p, o); err != nil {
+		return err
+	}
+	if err := setupHardware(p, o); err != nil {
 		return err
 	}
 	if o.BeforeStart != nil {
@@ -174,7 +188,16 @@ func Uninstall(purge bool, out io.Writer) error {
 	// The units may already be gone; stopping is best effort.
 	_ = systemctl("disable", "--now", RenewName+".timer")
 	_ = systemctl("disable", "--now", UnitName)
-	for _, f := range []string{p.RenewTimer, p.RenewUnit, p.Unit, p.Bin} {
+	if err := removeDropIn(p, out); err != nil {
+		return err
+	}
+	for _, f := range []string{p.ModulesLoad, p.RenewTimer, p.RenewUnit, p.Unit, p.Bin} {
+		if f == p.ModulesLoad {
+			// Written only on hosts where install loaded the IPMI driver.
+			if _, err := os.Stat(f); err != nil {
+				continue
+			}
+		}
 		if err := removeReport(out, f, os.Remove); err != nil {
 			return err
 		}
@@ -326,6 +349,21 @@ limits:
   command_timeout: 15s
   health_timeout: 30s
   max_output_bytes: 65536
+
+# Hardware module (physical servers). "omnibusmcp install" installs the tools
+# and grants the service only the device access the enabled parts need; rerun
+# it after changing these switches. Each is auto or false.
+#   ipmi             read the BMC through IPMI (ipmitool, /dev/ipmi0)
+#   smart            read disk health (smartctl): disks read-only, with
+#                    CAP_SYS_RAWIO for directly attached SATA/SAS disks
+#   smart_sys_admin  grant CAP_SYS_ADMIN where SMART needs it: NVMe health log
+#                    and disks behind a MegaRAID/PERC controller. It would also
+#                    allow commands that reconfigure the RAID controller; the
+#                    module only reads.
+hardware:
+  ipmi: auto
+  smart: auto
+  smart_sys_admin: auto
 `))
 
 // RenderConfig produces the config file for o and validates it.
@@ -377,7 +415,7 @@ User=root
 # Hardening (ADR-021). Diagnostics need root, so limit what root can do here.
 # Capabilities: read any file (DAC_READ_SEARCH), see other processes' sockets
 # and fds for ss -p (SYS_PTRACE), bind a port below 1024 if configured.
-CapabilityBoundingSet=CAP_DAC_READ_SEARCH CAP_SYS_PTRACE CAP_NET_BIND_SERVICE
+CapabilityBoundingSet={{.Caps}}
 AmbientCapabilities=
 NoNewPrivileges=yes
 ProtectSystem=strict
@@ -467,7 +505,7 @@ func RenderRenewUnits(p Paths) (service, timer []byte, err error) {
 func RenderUnit(p Paths) ([]byte, error) {
 	var buf bytes.Buffer
 	err := unitTmpl.Execute(&buf, map[string]string{
-		"Bin": p.Bin, "Config": filepath.Join(p.ConfigDir, "config.yaml"), "LogDir": p.LogDir,
+		"Bin": p.Bin, "Config": filepath.Join(p.ConfigDir, "config.yaml"), "LogDir": p.LogDir, "Caps": serviceCaps,
 	})
 	return buf.Bytes(), err
 }

@@ -1,0 +1,12 @@
+{
+ "json_format_version": [1, 0],
+ "smartctl": {
+  "version": [7, 4],
+  "argv": ["smartctl", "-j", "-x", "-n", "standby", "-d", "megaraid,36", "/dev/bus/7"],
+  "messages": [
+   {"string": "Smartctl open device: /dev/bus/7 [megaraid_disk_36] failed: cannot open /dev/megaraid_sas_ioctl_node or /dev/megadev0", "severity": "error"}
+  ],
+  "exit_status": 2
+ },
+ "local_time": {"time_t": 1796895077, "asctime": "Thu Dec 10 10:31:17 2026 CET"}
+}

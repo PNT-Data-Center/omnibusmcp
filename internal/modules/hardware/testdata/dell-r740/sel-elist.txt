@@ -1,0 +1,5 @@
+   1 | 04/14/26 | 08:45:34 CEST | Event Logging Disabled SEL | Log area reset/cleared | Asserted
+   2 | 11/26/26 | 10:00:53 CET | Power Supply Status | Power Supply AC lost | Asserted
+   3 | 11/26/26 | 10:02:38 CET | Power Supply Status | Power Supply AC lost | Deasserted
+   4 | 11/26/26 | 10:05:43 CET | Power Supply Status | Power Supply AC lost | Asserted
+   5 | 11/26/26 | 10:08:28 CET | Power Supply Status | Power Supply AC lost | Deasserted

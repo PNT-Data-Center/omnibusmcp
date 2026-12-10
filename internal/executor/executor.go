@@ -89,6 +89,12 @@ func (e *Executor) RunData(ctx context.Context, maxBytes int, name string, args 
 	return e.run(ctx, e.Timeout, false, maxBytes, name, args...)
 }
 
+// RunDataTimeout is RunData with an explicit timeout, for data sources that
+// are slow by nature (e.g. reading every sensor record of a BMC).
+func (e *Executor) RunDataTimeout(ctx context.Context, timeout time.Duration, maxBytes int, name string, args ...string) Result {
+	return e.run(ctx, timeout, false, maxBytes, name, args...)
+}
+
 func (e *Executor) run(ctx context.Context, timeout time.Duration, keepTail bool, maxOut int, name string, args ...string) Result {
 	res := Result{Argv: append([]string{name}, args...), Timeout: timeout, ExitCode: -1}
 

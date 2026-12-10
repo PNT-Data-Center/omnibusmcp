@@ -91,6 +91,9 @@ func TestFilePolicyDeniesOwnSecrets(t *testing.T) {
 	if _, err := fp.readFile("/proc/self/limits", 1024, false); err != nil {
 		t.Fatalf("unrelated file refused: %v", err)
 	}
+	if r := fp.deniedReason(config.DefaultTokenFile); r == "" {
+		t.Error("token of the installed service readable with another config")
+	}
 }
 
 func TestDeniedSecrets(t *testing.T) {

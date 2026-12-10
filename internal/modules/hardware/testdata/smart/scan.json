@@ -1,0 +1,11 @@
+{
+ "json_format_version": [1, 0],
+ "smartctl": {"version": [7, 4], "argv": ["smartctl", "--scan", "-j"], "exit_status": 0},
+ "devices": [
+  {"name": "/dev/sda", "info_name": "/dev/sda", "type": "scsi", "protocol": "SCSI"},
+  {"name": "/dev/bus/7", "info_name": "/dev/bus/7 [megaraid_disk_36]", "type": "megaraid,36", "protocol": "SCSI"},
+  {"name": "/dev/bus/0", "info_name": "/dev/bus/0 [megaraid_disk_02]", "type": "megaraid,2", "protocol": "SCSI"},
+  {"name": "/dev/bus/4", "info_name": "/dev/bus/4 [megaraid_disk_00]", "type": "megaraid,0", "protocol": "SCSI"},
+  {"name": "/dev/nvme0", "info_name": "/dev/nvme0", "type": "nvme", "protocol": "NVMe"}
+ ]
+}

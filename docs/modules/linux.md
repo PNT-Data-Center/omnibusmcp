@@ -12,7 +12,7 @@
 - `linux_service_status` — Status konkretnej usługi
 - `linux_list_services` — Lista usług (filtrowalny stan)
 - `linux_journal` — Logi systemd (filtry: unit, since/until, priority, grep, boot)
-- `linux_read_file` — Odczyt pliku (allowlist: /etc, /var/log, /proc, /sys, /run; odmowa sekretów)
+- `linux_read_file` — Odczyt pliku (allowlist: /etc, /var/log, /proc, /sys, /run; odmowa sekretów, także tokenu usługi `/etc/omnibusmcp/token`)
 - `linux_list_dir` — Listowanie katalogu
 - `linux_scheduled_jobs` — Zadania cykliczne: systemd timers i cron (sekcja timery: liczba, ostatnie uruchomienia i wyniki jednostek; daemon cron: aktywny/nieaktywny/niezainstalowany; pliki cron: /etc/crontab, /etc/cron.d/*, /etc/anacrontab z liczbą wpisów; katalogi /etc/cron.hourly|daily|weekly|monthly; crontaby użytkowników: tylko właściciel i liczba wpisów, zawartość nigdy nie wyświetlana — mogą zawierać poświadczenia; symblinki i pliki >1 MiB odrzucane)
 

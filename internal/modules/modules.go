@@ -11,6 +11,7 @@ import (
 	"github.com/PNT-Data-Center/omnibusmcp/internal/config"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/modules/ceph"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/modules/containers"
+	"github.com/PNT-Data-Center/omnibusmcp/internal/modules/hardware"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/modules/linux"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/modules/pbs"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/modules/proxmox"
@@ -19,7 +20,7 @@ import (
 
 // All returns every compiled-in module; the base module comes first.
 func All() []registry.Module {
-	return []registry.Module{linux.New(), containers.New(), proxmox.New(), pbs.New(), ceph.New()}
+	return []registry.Module{linux.New(), containers.New(), proxmox.New(), pbs.New(), ceph.New(), hardware.New()}
 }
 
 // Detection is the outcome of probing one module.

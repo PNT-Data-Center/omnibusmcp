@@ -1,0 +1,2707 @@
+Sensor ID              : Temp (0x1)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : 33 (+/- 1) degrees C
+ Status                : ok
+ Nominal Reading       : 23.000
+ Normal Minimum        : 11.000
+ Normal Maximum        : 69.000
+ Upper critical        : 83.000
+ Lower critical        : 3.000
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Threshold Read Mask   : lcr ucr 
+ Assertion Events      : 
+ Assertions Enabled    : lcr- ucr+ 
+ Deassertions Enabled  : lcr- ucr+ 
+
+Sensor ID              : Temp (0x2)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : 37 (+/- 1) degrees C
+ Status                : ok
+ Nominal Reading       : 23.000
+ Normal Minimum        : 11.000
+ Normal Maximum        : 69.000
+ Upper critical        : 83.000
+ Lower critical        : 3.000
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Threshold Read Mask   : lcr ucr 
+ Assertion Events      : 
+ Assertions Enabled    : lcr- ucr+ 
+ Deassertions Enabled  : lcr- ucr+ 
+
+Sensor ID              : Inlet Temp (0x5)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : 25 (+/- 1) degrees C
+ Status                : ok
+ Nominal Reading       : 23.000
+ Normal Minimum        : 11.000
+ Normal Maximum        : 69.000
+ Upper critical        : 47.000
+ Upper non-critical    : 42.000
+ Lower critical        : -7.000
+ Lower non-critical    : 3.000
+ Positive Hysteresis   : 2.000
+ Negative Hysteresis   : 2.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc unc ucr 
+ Settable Thresholds   : lnc unc 
+ Threshold Read Mask   : lcr lnc unc ucr 
+ Assertion Events      : 
+ Assertions Enabled    : lnc- lcr- unc+ ucr+ 
+ Deassertions Enabled  : lnc- lcr- unc+ ucr+ 
+
+Sensor ID              : DIMM PG (0x7)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : NDC PG (0x8)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : PS1 PG FAIL (0x9)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : PS2 PG FAIL (0xa)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : BP0 PG (0xb)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : BP1 PG (0xc)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : BP2 PG (0xd)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : 1.8V SW PG (0xe)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : 2.5V SW PG (0xf)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : 5V SW PG (0x10)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : PVNN SW PG (0x11)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : VSB11 SW PG (0x12)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : VSBM SW PG (0x13)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : 3.3V B PG (0x15)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM012 VDDQ PG (0x24)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM012 VPP PG (0x25)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM012 VTT PG (0x26)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM345 VDDQ PG (0x27)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM345 VPP PG (0x28)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM345 VTT PG (0x29)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : VCCIO PG (0x2a)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : VCORE PG (0x2b)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : FIVR PG (0x2c)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM012 VDDQ PG (0x2e)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM012 VPP PG (0x2f)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM012 VTT PG (0x30)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM345 VDDQ PG (0x31)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM345 VPP PG (0x32)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : MEM345 VTT PG (0x33)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : VCCIO PG (0x34)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : VCORE PG (0x35)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : FIVR PG (0x36)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : Fan1 (0x38)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Fan (0x04)
+ Sensor Reading        : 9120 (+/- 120) RPM
+ Status                : ok
+ Nominal Reading       : 10080.000
+ Normal Minimum        : 16680.000
+ Normal Maximum        : 23640.000
+ Lower critical        : 600.000
+ Lower non-critical    : 840.000
+ Positive Hysteresis   : 120.000
+ Negative Hysteresis   : 120.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc 
+ Settable Thresholds   : 
+ Threshold Read Mask   : lcr lnc 
+ Assertion Events      : 
+ Assertions Enabled    : lnc- lcr- 
+ Deassertions Enabled  : lnc- lcr- 
+
+Sensor ID              : Fan2 (0x39)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Fan (0x04)
+ Sensor Reading        : 9120 (+/- 120) RPM
+ Status                : ok
+ Nominal Reading       : 10080.000
+ Normal Minimum        : 16680.000
+ Normal Maximum        : 23640.000
+ Lower critical        : 600.000
+ Lower non-critical    : 840.000
+ Positive Hysteresis   : 120.000
+ Negative Hysteresis   : 120.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc 
+ Settable Thresholds   : 
+ Threshold Read Mask   : lcr lnc 
+ Assertion Events      : 
+ Assertions Enabled    : lnc- lcr- 
+ Deassertions Enabled  : lnc- lcr- 
+
+Sensor ID              : Fan3 (0x3a)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Fan (0x04)
+ Sensor Reading        : 9120 (+/- 120) RPM
+ Status                : ok
+ Nominal Reading       : 10080.000
+ Normal Minimum        : 16680.000
+ Normal Maximum        : 23640.000
+ Lower critical        : 600.000
+ Lower non-critical    : 840.000
+ Positive Hysteresis   : 120.000
+ Negative Hysteresis   : 120.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc 
+ Settable Thresholds   : 
+ Threshold Read Mask   : lcr lnc 
+ Assertion Events      : 
+ Assertions Enabled    : lnc- lcr- 
+ Deassertions Enabled  : lnc- lcr- 
+
+Sensor ID              : Fan4 (0x3b)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Fan (0x04)
+ Sensor Reading        : 9000 (+/- 120) RPM
+ Status                : ok
+ Nominal Reading       : 10080.000
+ Normal Minimum        : 16680.000
+ Normal Maximum        : 23640.000
+ Lower critical        : 600.000
+ Lower non-critical    : 840.000
+ Positive Hysteresis   : 120.000
+ Negative Hysteresis   : 120.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc 
+ Settable Thresholds   : 
+ Threshold Read Mask   : lcr lnc 
+ Assertion Events      : 
+ Assertions Enabled    : lnc- lcr- 
+ Deassertions Enabled  : lnc- lcr- 
+
+Sensor ID              : Fan5 (0x3c)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Fan (0x04)
+ Sensor Reading        : 9120 (+/- 120) RPM
+ Status                : ok
+ Nominal Reading       : 10080.000
+ Normal Minimum        : 16680.000
+ Normal Maximum        : 23640.000
+ Lower critical        : 600.000
+ Lower non-critical    : 840.000
+ Positive Hysteresis   : 120.000
+ Negative Hysteresis   : 120.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc 
+ Settable Thresholds   : 
+ Threshold Read Mask   : lcr lnc 
+ Assertion Events      : 
+ Assertions Enabled    : lnc- lcr- 
+ Deassertions Enabled  : lnc- lcr- 
+
+Sensor ID              : Fan6 (0x3d)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Fan (0x04)
+ Sensor Reading        : 9120 (+/- 120) RPM
+ Status                : ok
+ Nominal Reading       : 10080.000
+ Normal Minimum        : 16680.000
+ Normal Maximum        : 23640.000
+ Lower critical        : 600.000
+ Lower non-critical    : 840.000
+ Positive Hysteresis   : 120.000
+ Negative Hysteresis   : 120.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc 
+ Settable Thresholds   : 
+ Threshold Read Mask   : lcr lnc 
+ Assertion Events      : 
+ Assertions Enabled    : lnc- lcr- 
+ Deassertions Enabled  : lnc- lcr- 
+
+Sensor ID              : Presence (0x48)
+ Entity ID             : 10.1 (Power Supply)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ OEM                   : 0
+
+Sensor ID              : Presence (0x49)
+ Entity ID             : 10.2 (Power Supply)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ OEM                   : 0
+
+Sensor ID              : Presence (0x4a)
+ Entity ID             : 11.1 (Add-in Card)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ Assertions Enabled    : Entity Presence
+                         [Present]
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : Presence (0x4b)
+ Entity ID             : 11.3 (Add-in Card)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Absent]
+ Assertion Events      : Entity Presence
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : Intrusion Cable (0x51)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : VGA Cable Pres (0x52)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Presence (0x58)
+ Entity ID             : 11.2 (Add-in Card)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Absent]
+ Assertion Events      : Entity Presence
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : BP0 Presence (0x59)
+ Entity ID             : 26.1 (Disk Drive Bay)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Absent]
+ Assertion Events      : Entity Presence
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : BP1 Presence (0x5a)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ OEM                   : 0
+
+Sensor ID              : BP2 Presence (0x5b)
+ Entity ID             : 26.3 (Disk Drive Bay)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Absent]
+ Assertion Events      : Entity Presence
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : Power Cable (0x5c)
+ Entity ID             : 26.1 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Signal Cable (0x5d)
+ Entity ID             : 26.1 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Power Cable (0x5e)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Signal Cable (0x5f)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Power Cable (0x60)
+ Entity ID             : 26.3 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Signal Cable (0x61)
+ Entity ID             : 26.3 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Presence (0x66)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ OEM                   : 0
+
+Sensor ID              : Presence (0x67)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ OEM                   : 0
+
+Sensor ID              : Current 1 (0x6b)
+ Entity ID             : 10.1 (Power Supply)
+ Sensor Type (Threshold)  : Current (0x03)
+ Sensor Reading        : 0.800 (+/- 0) Amps
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : Current 2 (0x6c)
+ Entity ID             : 10.2 (Power Supply)
+ Sensor Type (Threshold)  : Current (0x03)
+ Sensor Reading        : 0.600 (+/- 0) Amps
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : Voltage 1 (0x6d)
+ Entity ID             : 10.1 (Power Supply)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 232 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : -256.000
+ Normal Maximum        : -256.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : Voltage 2 (0x6e)
+ Entity ID             : 10.2 (Power Supply)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 228 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : -256.000
+ Normal Maximum        : -256.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : Riser Config Err (0x6f)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : OS Watchdog (0x71)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Watchdog2 (0x23)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Watchdog2
+                         [Timer expired]
+                         [Hard reset]
+                         [Power down]
+                         [Power cycle]
+ Deassertions Enabled  : Watchdog2
+                         [Timer expired]
+                         [Hard reset]
+                         [Power down]
+                         [Power cycle]
+ OEM                   : 0
+
+Sensor ID              : SEL (0x72)
+ Entity ID             : 0.1 (Unspecified)
+ Sensor Type (Discrete): Event Logging Disabled (0x10)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Intrusion (0x73)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Physical Security (0x05)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Physical Security
+                         [General Chassis intrusion]
+ Deassertions Enabled  : Physical Security
+                         [General Chassis intrusion]
+ OEM                   : 0
+
+Sensor ID              : Power Optimized (0x75)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xc0)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Pwr Consumption (0x76)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Current (0x03)
+ Sensor Reading        : 336 (+/- 0) Watts
+ Status                : ok
+ Nominal Reading       : 1128.000
+ Normal Maximum        : 1152.000
+ Upper critical        : 6096.000
+ Upper non-critical    : 5544.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : 6096.000
+ Event Message Control : Per-threshold
+ Readable Thresholds   : unc ucr 
+ Settable Thresholds   : unc 
+ Assertion Events      : 
+ Assertions Enabled    : unc+ ucr+ 
+ Deassertions Enabled  : unc+ ucr+ 
+
+Sensor ID              : PS Redundancy (0x77)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Power Supply (0x08)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertion Events      : Power Supply
+                         [Fully Redundant]
+ Assertions Enabled    : Power Supply
+                         [Fully Redundant]
+                         [Redundancy Lost]
+ OEM                   : 0
+
+Sensor ID              : Fan Redundancy (0x78)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Fan (0x04)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Fan
+                         [Fully Redundant]
+ Assertion Events      : Fan
+                         [Fully Redundant]
+ Assertions Enabled    : Fan
+                         [Fully Redundant]
+                         [Redundancy Lost]
+ OEM                   : 0
+
+Sensor ID              : Redundancy (0x79)
+ Entity ID             : 11.3 (Add-in Card)
+ Sensor Type (Discrete): Unknown (0xc9)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertion Events      : Unknown
+                         [Fully Redundant]
+ Assertions Enabled    : Unknown
+                         [Fully Redundant]
+                         [Redundancy Lost]
+ OEM                   : 0
+
+Sensor ID              : SD1 (0x7a)
+ Entity ID             : 11.3 (Add-in Card)
+ Sensor Type (Discrete): Unknown (0xc9)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : SD2 (0x7b)
+ Entity ID             : 11.3 (Add-in Card)
+ Sensor Type (Discrete): Unknown (0xc9)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : SD (0x7c)
+ Entity ID             : 11.4 (Add-in Card)
+ Sensor Type (Discrete): Module / Board (0x15)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : IO Usage (0x7d)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Other (0x0b)
+ Sensor Reading        : 0 (+/- 0) percent
+ Status                : ok
+ Nominal Reading       : 10.000
+ Normal Minimum        : 10.000
+ Normal Maximum        : 102.000
+ Upper non-critical    : 101.000
+ Positive Hysteresis   : 2.000
+ Negative Hysteresis   : 2.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : unc 
+ Settable Thresholds   : unc 
+ Assertion Events      : 
+ Assertions Enabled    : unc+ 
+ Deassertions Enabled  : unc+ 
+
+Sensor ID              : MEM Usage (0x7e)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Other (0x0b)
+ Sensor Reading        : 0 (+/- 0) percent
+ Status                : ok
+ Nominal Reading       : 10.000
+ Normal Minimum        : 10.000
+ Normal Maximum        : 102.000
+ Upper non-critical    : 101.000
+ Positive Hysteresis   : 2.000
+ Negative Hysteresis   : 2.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : unc 
+ Settable Thresholds   : unc 
+ Assertion Events      : 
+ Assertions Enabled    : unc+ 
+ Deassertions Enabled  : unc+ 
+
+Sensor ID              : SYS Usage (0x7f)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Other (0x0b)
+ Sensor Reading        : 0 (+/- 0) percent
+ Status                : ok
+ Nominal Reading       : 10.000
+ Normal Minimum        : 10.000
+ Normal Maximum        : 102.000
+ Upper non-critical    : 101.000
+ Positive Hysteresis   : 2.000
+ Negative Hysteresis   : 2.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : unc 
+ Settable Thresholds   : unc 
+ Assertion Events      : 
+ Assertions Enabled    : unc+ 
+ Deassertions Enabled  : unc+ 
+
+Sensor ID              : CPU Usage (0x80)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Other (0x0b)
+ Sensor Reading        : 0 (+/- 0) percent
+ Status                : ok
+ Nominal Reading       : 10.000
+ Normal Minimum        : 10.000
+ Normal Maximum        : 102.000
+ Upper non-critical    : 101.000
+ Positive Hysteresis   : 2.000
+ Negative Hysteresis   : 2.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : unc 
+ Settable Thresholds   : unc 
+ Assertion Events      : 
+ Assertions Enabled    : unc+ 
+ Deassertions Enabled  : unc+ 
+
+Sensor ID              : Status (0x81)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Processor (0x07)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Processor
+                         [Presence detected]
+ Assertion Events      : Processor
+                         [Presence detected]
+ Assertions Enabled    : Processor
+                         [Thermal Trip]
+                         [Configuration Error]
+                         [Presence detected]
+                         [Throttled]
+ Deassertions Enabled  : Processor
+                         [Thermal Trip]
+                         [Configuration Error]
+                         [Presence detected]
+                         [Throttled]
+ OEM                   : 0
+
+Sensor ID              : Status (0x82)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Processor (0x07)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Processor
+                         [Presence detected]
+ Assertion Events      : Processor
+                         [Presence detected]
+ Assertions Enabled    : Processor
+                         [Thermal Trip]
+                         [Configuration Error]
+                         [Throttled]
+ Deassertions Enabled  : Processor
+                         [Thermal Trip]
+                         [Configuration Error]
+                         [Throttled]
+ OEM                   : 0
+
+Sensor ID              : Status (0x85)
+ Entity ID             : 10.1 (Power Supply)
+ Sensor Type (Discrete): Power Supply (0x08)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Power Supply
+                         [Presence detected]
+ Assertion Events      : Power Supply
+                         [Presence detected]
+ Assertions Enabled    : Power Supply
+                         [Presence detected]
+                         [Failure detected]
+                         [Predictive failure]
+                         [Power Supply AC lost]
+                         [Config Error]
+ Deassertions Enabled  : Power Supply
+                         [Presence detected]
+                         [Failure detected]
+                         [Predictive failure]
+                         [Power Supply AC lost]
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Status (0x86)
+ Entity ID             : 10.2 (Power Supply)
+ Sensor Type (Discrete): Power Supply (0x08)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Power Supply
+                         [Presence detected]
+ Assertion Events      : Power Supply
+                         [Presence detected]
+ Assertions Enabled    : Power Supply
+                         [Presence detected]
+                         [Failure detected]
+                         [Predictive failure]
+                         [Power Supply AC lost]
+                         [Config Error]
+ Deassertions Enabled  : Power Supply
+                         [Presence detected]
+                         [Failure detected]
+                         [Predictive failure]
+                         [Power Supply AC lost]
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : ROMB Battery (0x88)
+ Entity ID             : 11.2 (Add-in Card)
+ Sensor Type (Discrete): Battery (0x29)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertion Events      : Battery
+                         [Presence Detected]
+ Assertions Enabled    : Battery
+                         [Low]
+                         [Failed]
+ Deassertions Enabled  : Battery
+                         [Low]
+                         [Failed]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot1 (0x8b)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot2 (0x8c)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot3 (0x8d)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot4 (0x8e)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot5 (0x8f)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot6 (0x90)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot7 (0x91)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : PCIe Slot8 (0x92)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ Deassertions Enabled  : Critical Interrupt
+                         [NMI/Diag Interrupt]
+                         [Bus Timeout]
+ OEM                   : 0
+
+Sensor ID              : Drive 0 (0x98)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Drive Slot / Bay (0x0d)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Drive Slot / Bay
+                         [Drive Present]
+ Assertion Events      : Drive Slot / Bay
+                         [Drive Present]
+ Assertions Enabled    : Drive Slot / Bay
+                         [Drive Present]
+                         [Drive Fault]
+                         [Predictive Failure]
+ Deassertions Enabled  : Drive Slot / Bay
+                         [Drive Present]
+                         [Drive Fault]
+                         [Predictive Failure]
+ OEM                   : 0
+
+Sensor ID              : Drive 15 (0xa7)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Drive Slot / Bay (0x0d)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Drive Slot / Bay
+                         [Drive Present]
+                         [Drive Fault]
+                         [Predictive Failure]
+ Deassertions Enabled  : Drive Slot / Bay
+                         [Drive Present]
+                         [Drive Fault]
+                         [Predictive Failure]
+ OEM                   : 0
+
+Sensor ID              : Drive 30 (0xb6)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Drive Slot / Bay (0x0d)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertion Events      : Drive Slot / Bay
+                         [Drive Present]
+ Assertions Enabled    : Drive Slot / Bay
+                         [Drive Present]
+                         [Drive Fault]
+                         [Predictive Failure]
+ Deassertions Enabled  : Drive Slot / Bay
+                         [Drive Present]
+                         [Drive Fault]
+                         [Predictive Failure]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe A0 (0xba)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe B0 (0xbb)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe A1 (0xbc)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe B1 (0xbd)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe A2 (0xbe)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe B2 (0xbf)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS A0 (0xc0)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS B0 (0xc1)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS A1 (0xc2)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS B1 (0xc3)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS A2 (0xc4)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS B2 (0xc5)
+ Entity ID             : 26.2 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe A0 (0xc6)
+ Entity ID             : 26.3 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable PCIe B0 (0xc7)
+ Entity ID             : 26.3 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : ECC Corr Err (0x1)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : ECC Uncorr Err (0x2)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : PCI Parity Err (0x4)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : PCI System Err (0x5)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : SBE Log Disabled (0x6)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Event Logging Disabled (0x10)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Unknown (0x8)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): System Event (0x12)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : CPU Machine Chk (0xd)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Processor (0x07)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Memory Spared (0x11)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Memory Mirrored (0x12)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : PCIE Fatal Err (0x18)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Chipset Err (0x19)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Err Reg Pointer (0x1a)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Mem ECC Warning (0x1b)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : POST Err (0x1e)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): System Firmwares (0x0f)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Hdwr version err (0x1f)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Version Change (0x2b)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Non Fatal PCI Er (0x26)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fatal IO Error (0x27)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc3)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : MSR Info Log (0x28)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : TXT Status (0x2a)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): OS Critical Stop (0x20)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : iDPT Mem Fail (0x2b)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Additional Info (0x2e)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : CPU TDP (0x2f)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : QPIRC Warning (0x30)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc8)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : QPIRC Warning (0x31)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc8)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Link Warning (0x32)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Link Warning (0x33)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Link Error (0x34)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc3)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : MRC Warning (0x35)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc8)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : MRC Warning (0x36)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc8)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Chassis Mismatch (0x37)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Version Change (0x2b)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : FatalPCIErrOnBus (0x38)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : NonFatalPCIErBus (0x39)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fatal PCI SSD Er (0x3a)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : NonFatalSSDEr (0x3b)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : CPUMachineCheck (0x3c)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Processor (0x07)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : FatalPCIErARI (0x3d)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Critical Interrupt (0x13)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : NonFatalPCIErARI (0x3e)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : FatalPCIExpEr (0x3f)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc3)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : NonFatalPCIExpEr (0x40)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : CP Left Pres (0x56)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ Assertions Enabled    : Entity Presence
+                         [Absent]
+ Deassertions Enabled  : Entity Presence
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : CP Right Pres (0x57)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ Assertions Enabled    : Entity Presence
+                         [Absent]
+ Deassertions Enabled  : Entity Presence
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : CPU Link Info (0x42)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Chipset Info (0x43)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Memory Config (0x44)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : QPI Link Err (0x29)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : LT/Flex Addr (0x25)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : OS Watchdog Time (0x23)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Watchdog2 (0x23)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : TPM Presence (0x41)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Version Change (0x2b)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : VSA PG (0x2d)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : VSA PG (0x37)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Voltage
+                         [State Deasserted]
+ Assertion Events      : Voltage
+                         [State Deasserted]
+ Assertions Enabled    : Voltage
+                         [State Deasserted]
+                         [State Asserted]
+ OEM                   : 0
+
+Sensor ID              : TPM Presence (0x54)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ OEM                   : 0
+
+Sensor ID              : Dedicated NIC (0x70)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Present]
+ Assertion Events      : Entity Presence
+                         [Present]
+ OEM                   : 0
+
+Sensor ID              : Pfault Fail Safe (0x74)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Voltage (0x02)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Unresp sensor (0xfe)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Other (0x0b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Presence (0x4c)
+ Entity ID             : 11.4 (Add-in Card)
+ Sensor Type (Discrete): Entity Presence (0x25)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Entity Presence
+                         [Absent]
+ Assertion Events      : Entity Presence
+                         [Absent]
+ OEM                   : 0
+
+Sensor ID              : GPU1 Temp (0x89)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : 37 (+/- 1) degrees C
+ Status                : ok
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : GPU2 Temp (0x8a)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : Disabled
+ Status                : Not Available
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : Riser 3 Presence (0x4f)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ OEM                   : 0
+
+Sensor ID              : Riser 2 Presence (0x4e)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ OEM                   : 0
+
+Sensor ID              : Riser 1 Presence (0x4d)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Cable / Interconnect
+                         [Connected]
+ Assertion Events      : Cable / Interconnect
+                         [Connected]
+ OEM                   : 0
+
+Sensor ID              : GPU3 Temp (0x62)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : Disabled
+ Status                : Not Available
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : GPU4 Temp (0x63)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : Disabled
+ Status                : Not Available
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : GPU5 Temp (0x64)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : Disabled
+ Status                : Not Available
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : GPU6 Temp (0x65)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : Disabled
+ Status                : Not Available
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : GPU7 Temp (0xfc)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : Disabled
+ Status                : Not Available
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : GPU8 Temp (0xfd)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : 46 (+/- 1) degrees C
+ Status                : ok
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : Front LED Panel (0x55)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Management Subsys Health (0x28)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Management Subsys Health
+                         [Controller access degraded or unavailable]
+                         [Management controller unavailable]
+ Deassertions Enabled  : Management Subsys Health
+                         [Controller access degraded or unavailable]
+                         [Management controller unavailable]
+ OEM                   : 0
+
+Sensor ID              : NVDIMM Battery (0x6a)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Battery (0x29)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertion Events      : Battery
+                         [Presence Detected]
+ Assertions Enabled    : Battery
+                         [Low]
+                         [Failed]
+                         [Presence Detected]
+ Deassertions Enabled  : Battery
+                         [Low]
+                         [Failed]
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : NVDIMM Warning (0x46)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc2)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : NVDIMM Error (0x47)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc3)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : NVDIMM Info (0x48)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc4)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : POST Pkg Repair (0x45)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fan1 Status (0x3e)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xca)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fan2 Status (0x3f)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xca)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fan3 Status (0x40)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xca)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fan4 Status (0x41)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xca)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fan5 Status (0x42)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xca)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Fan6 Status (0x43)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xca)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : Exhaust Temp (0x6)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Threshold)  : Temperature (0x01)
+ Sensor Reading        : 31 (+/- 1) degrees C
+ Status                : ok
+ Nominal Reading       : 23.000
+ Normal Minimum        : 11.000
+ Normal Maximum        : 69.000
+ Upper critical        : 75.000
+ Upper non-critical    : 70.000
+ Lower critical        : 3.000
+ Lower non-critical    : 8.000
+ Positive Hysteresis   : 1.000
+ Negative Hysteresis   : 1.000
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : lcr lnc unc ucr 
+ Settable Thresholds   : 
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : ROMB Battery (0x83)
+ Entity ID             : 11.5 (Add-in Card)
+ Sensor Type (Discrete): Battery (0x29)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertion Events      : Battery
+                         [Presence Detected]
+ Assertions Enabled    : Battery
+                         [Low]
+                         [Failed]
+ Deassertions Enabled  : Battery
+                         [Low]
+                         [Failed]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS A0 (0xc8)
+ Entity ID             : 26.3 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : Cable SAS A0 (0xc9)
+ Entity ID             : 26.1 (Disk Drive Bay)
+ Sensor Type (Discrete): Cable / Interconnect (0x1b)
+ Sensor Reading        : Disabled
+ Event Message Control : Per-threshold
+ Assertions Enabled    : Cable / Interconnect
+                         [Config Error]
+ Deassertions Enabled  : Cable / Interconnect
+                         [Config Error]
+ OEM                   : 0
+
+Sensor ID              : MMIOChipset Info (0x49)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : DIMM Media Info (0x4a)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : DIMMThermal Info (0x4b)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Unknown (0xc1)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : CPU Internal Err (0x9)
+ Entity ID             : 34.1 (BIOS)
+ Sensor Type (Discrete): Processor (0x07)
+ Sensor Reading        : No Reading
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : A1 (0xca)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A2 (0xcb)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A3 (0xcc)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A4 (0xcd)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A5 (0xce)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A6 (0xcf)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A7 (0xd0)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A8 (0xd1)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A9 (0xd2)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A10 (0xd3)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A11 (0xd4)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : A12 (0xd5)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B1 (0xd6)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B2 (0xd7)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B3 (0xd8)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B4 (0xd9)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B5 (0xda)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B6 (0xdb)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B7 (0xdc)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B8 (0xdd)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B9 (0xde)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B10 (0xdf)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B11 (0xe0)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : B12 (0xe1)
+ Entity ID             : 32.1 (Memory Device)
+ Sensor Type (Discrete): Memory (0x0c)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ States Asserted       : Memory
+                         [Presence Detected]
+ Assertion Events      : Memory
+                         [Presence Detected]
+ OEM                   : 0
+
+Sensor ID              : Therm Config Err (0xfa)
+ Entity ID             : 7.1 (System Board)
+ Sensor Type (Discrete): Unknown (0xd2)
+ Sensor Reading        : 0h
+ Event Message Control : Per-threshold
+ OEM                   : 0
+
+Sensor ID              : VCORE VR (0x17)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 1.790 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : VCORE VR (0x18)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 1.780 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : MEM012 VR (0x1a)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 1.210 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : MEM345 VR (0x1b)
+ Entity ID             : 3.1 (Processor)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 1.210 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : MEM012 VR (0x1c)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 1.210 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+
+Sensor ID              : MEM345 VR (0x1d)
+ Entity ID             : 3.2 (Processor)
+ Sensor Type (Threshold)  : Voltage (0x02)
+ Sensor Reading        : 1.210 (+/- 0) Volts
+ Status                : ok
+ Nominal Reading       : 0.000
+ Normal Maximum        : 0.000
+ Positive Hysteresis   : Unspecified
+ Negative Hysteresis   : Unspecified
+ Minimum sensor range  : Unspecified
+ Maximum sensor range  : Unspecified
+ Event Message Control : Per-threshold
+ Readable Thresholds   : No Thresholds
+ Settable Thresholds   : No Thresholds
+ Assertion Events      : 
+ Assertions Enabled    : 
+

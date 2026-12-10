@@ -89,7 +89,15 @@ TasksMax=256
 NoNewPrivileges=yes
 ```
 
-**Ograniczenia dla przyszłych modułów**: Moduły wymagające specjalnych uprawnień (podman/cephadm, smartctl, ping) będą wymagały świadomego poluzowania unitu (profil zależny od modułów/tieru).
+**Wyjątek: moduł hardware.** Na hostach z BMC i na fizycznych serwerach z dyskami `install` zapisuje drop-in `hardware.conf`, który mimo `PrivateDevices=yes` udostępnia usłudze wybrane urządzenia i, gdy trzeba, capabilities:
+- BMC: `/dev/ipmi0` (`rw`), bez capabilities;
+- dyski za kontrolerem MegaRAID/PERC: `/dev/megaraid_sas_ioctl_node` (`rw`) i CAP_SYS_ADMIN;
+- dyski SATA/SAS podłączone bezpośrednio: odczyt urządzeń `sd` (`DeviceAllow=block-sd r`), `PrivateDevices=no` z `DevicePolicy=closed`, CAP_SYS_RAWIO;
+- NVMe: odczyt `char-nvme`; CAP_SYS_ADMIN tylko dla logu zdrowia.
+
+Moduł wywołuje przez `ipmitool` i `smartctl` tylko stałe polecenia odczytu (szczegóły: [moduł hardware](modules/hardware.md)). Przez `/dev/ipmi0` ipmitool mógłby zmienić BMC, a z CAP_SYS_ADMIN procesowi usługi wolno by też zmienić konfigurację RAID. Dlatego CAP_SYS_ADMIN jest przyznawany tylko tam, gdzie SMART go wymaga, a przełącznik `hardware.smart_sys_admin: false` go wyłącza. Filtr wywołań systemowych (`@system-service`, bez `@privileged`) nadal blokuje m.in. montowanie, ładowanie modułów jądra i reboot. Drop-in jest składany z części i usuwany, gdy nic nie jest potrzebne, oraz przy `uninstall`.
+
+**Ograniczenia dla przyszłych modułów**: Moduły wymagające specjalnych uprawnień (podman/cephadm, ping) będą wymagały świadomego poluzowania unitu (profil zależny od modułów/tieru).
 
 ## Dodatkowe warstwy bezpieczeństwa
 
@@ -108,7 +116,7 @@ NoNewPrivileges=yes
     - **Treść**: Pliki zawierające blok `PRIVATE KEY-----` (PEM/OpenSSH) są odrzucane niezależnie od nazwy
     - **Symlinki**: Polityka sprawdzana na ścieżce żądanej i po rozwiązaniu, więc dowiązania nie mogą obejść blokady
   - **Odmowa odczytu własnych sekretów**: Dodatkowo blokujemy dostęp do:
-    - Własnego **tokenu serwera** (`/etc/omnibusmcp/token`)
+    - Własnego **tokenu serwera**: `/etc/omnibusmcp/token` zawsze, także gdy serwer działa z inną konfiguracją (token z bieżącego `config.yaml` również)
     - Własnego **klucza TLS** (`/etc/omnibusmcp/tls.key` lub ścieżka z `config.yaml`)
   - To zmniejsza ryzyko przypadkowego wklejenia sekretów do raportu agenta. Administrator wciąż odpowiada za inne sekrety w zwykłych plikach konfiguracyjnych (aplikacji, docker secrets, itp.).
 

@@ -48,6 +48,8 @@ var privateKeyMarker = []byte("PRIVATE KEY-----")
 
 // filePolicy adds the server's own secrets (token, TLS key) to the
 // denied files: an agent never needs them and could leak them in a report.
+// The installed service's token is refused also when this server runs with
+// another configuration.
 type filePolicy struct {
 	roots  []string
 	denied []string
@@ -55,7 +57,7 @@ type filePolicy struct {
 
 func newFilePolicy(cfg *config.Config) filePolicy {
 	fp := filePolicy{roots: readRoots}
-	for _, f := range []string{cfg.TokenFile, cfg.TLS.KeyFile} {
+	for _, f := range []string{cfg.TokenFile, config.DefaultTokenFile, cfg.TLS.KeyFile} {
 		if f == "" {
 			continue
 		}

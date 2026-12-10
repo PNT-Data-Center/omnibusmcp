@@ -1,0 +1,9 @@
+
+    Instantaneous power reading:                   338 Watts
+    Minimum during sampling period:                  2 Watts
+    Maximum during sampling period:                692 Watts
+    Average power reading over sample period:      281 Watts
+    IPMI timestamp:                           12/10/26 10:31:39 CET    Sampling period:                          00000001 Seconds.
+    Power reading state is:                   activated
+
+
