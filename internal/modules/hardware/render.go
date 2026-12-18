@@ -122,6 +122,7 @@ func (m *Module) overviewTool(ctx context.Context, env *registry.Env) string {
 		}
 	}
 	b.WriteString("\n")
+	writeMemorySummary(&b)
 
 	s := m.site(env)
 	switch {

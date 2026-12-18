@@ -89,16 +89,17 @@ func (f *fakeBMC) run(_ context.Context, _ *registry.Env, _ time.Duration, args 
 func setup(t *testing.T, overrides map[string]string) (*Module, *registry.Env, *fakeBMC) {
 	t.Helper()
 	f := &fakeBMC{t: t, dir: r740, overrides: overrides}
-	oldRun, oldDMI := runIPMI, dmiDir
+	oldRun, oldDMI, oldSMBIOS := runIPMI, dmiDir, smbiosDir
 	runIPMI = f.run
 	dmiDir = t.TempDir()
+	smbiosDir = t.TempDir() // no memory records unless a test adds them
 	for name, v := range map[string]string{"sys_vendor": "Dell Inc.", "product_name": "PowerEdge R740",
 		"product_serial": "SERIAL001", "bios_version": "2.21.2", "bios_date": "02/19/2024"} {
 		os.WriteFile(filepath.Join(dmiDir, name), []byte(v+"\n"), 0o644)
 	}
 	resetCache(t)
 	t.Cleanup(func() {
-		runIPMI, dmiDir = oldRun, oldDMI
+		runIPMI, dmiDir, smbiosDir = oldRun, oldDMI, oldSMBIOS
 		resetCache(t)
 	})
 	m := &Module{}

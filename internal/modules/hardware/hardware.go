@@ -1,7 +1,8 @@
 // Package hardware is the server hardware module: what the management
 // controller (BMC) knows about the machine through IPMI (sensors, the
 // hardware event log, chassis and power state, FRU inventory), the health
-// of the physical disks through SMART, and the identity from DMI.
+// of the physical disks through SMART, the identity from DMI and the
+// memory modules from the SMBIOS tables.
 //
 // ipmitool talks to the local BMC through /dev/ipmi0, smartctl to the disks
 // and to a MegaRAID/PERC controller. The service sandbox hides devices, so
@@ -42,7 +43,7 @@ func New() *Module { return &Module{} }
 func (*Module) Name() string { return Name }
 
 func (*Module) Description() string {
-	return "Server hardware: BMC through IPMI (sensors, hardware event log, chassis and power, FRU), disk health through SMART (also behind MegaRAID/PERC), identity from DMI"
+	return "Server hardware: BMC through IPMI (sensors, hardware event log, chassis and power, FRU), disk health through SMART (also behind MegaRAID/PERC), identity from DMI, memory modules from SMBIOS"
 }
 
 // Detect reports a host with a BMC (SMBIOS record or kernel IPMI
@@ -68,6 +69,8 @@ type site struct {
 	SmartEnabled bool // hardware.smart is not false
 	SysAdmin     bool // hardware.smart_sys_admin is not false
 	SmartTool    bool // smartctl is installed
+
+	Memory bool // SMBIOS describes the memory slots
 }
 
 func (s site) usable() bool { return s.Enabled && s.Tool && s.Device != "" }
@@ -120,6 +123,7 @@ func (m *Module) site(env *registry.Env) site {
 			SmartEnabled: env.Cfg.Hardware.SMARTEnabled(),
 			SysAdmin:     env.Cfg.Hardware.SMARTSysAdminEnabled(),
 			SmartTool:    smartErr == nil,
+			Memory:       hasMemoryRecords(),
 		}
 	})
 	return m.s
@@ -127,19 +131,30 @@ func (m *Module) site(env *registry.Env) site {
 
 type noInput struct{}
 
-// Tools returns the overview always (DMI identity at least), the BMC tools
-// when the BMC can be queried and the disk tools when smartctl can run.
+// Tools returns the overview always (DMI identity at least), the memory
+// tool when SMBIOS describes the slots, the BMC tools when the BMC can be
+// queried and the disk tools when smartctl can run.
 func (m *Module) Tools(env *registry.Env) []registry.Tool {
 	ro := tier.ReadOnly
 	limit := func(s string) string { return truncate(s, env.Cfg.Limits.MaxOutputBytes) }
 	tools := []registry.Tool{
 		registry.NewTool("hardware_overview", "Server hardware overview",
-			"The machine from its management controller (BMC): vendor, model, serial number (service tag) and BIOS; BMC firmware, self-test and network address; chassis power state, faults, intrusion and last restart cause; power draw; sensor and event log summary; power supplies and other FRU parts; disk health summary (SMART). Start here for hardware questions.",
+			"The machine from its management controller (BMC): vendor, model, serial number (service tag) and BIOS; BMC firmware, self-test and network address; chassis power state, faults, intrusion and last restart cause; power draw; sensor and event log summary; power supplies and other FRU parts; installed memory summary; disk health summary (SMART). Start here for hardware questions.",
 			ro, true, func(ctx context.Context, _ noInput) (string, error) {
 				return limit(m.overviewTool(ctx, env)), nil
 			}),
 	}
 	s := m.site(env)
+	if s.Memory {
+		tools = append(tools,
+			registry.NewTool("hardware_memory", "Memory modules (RAM)",
+				"Installed memory modules from the firmware's SMBIOS tables: for every populated slot the size, type (DDR4/DDR5, RDIMM/LRDIMM), speed (configured and rated), rank, manufacturer, part number and serial number; empty slots; maximum capacity and error correction; how much memory the operating system sees. Notes point out mixed modules, modules running below their rated speed and installed memory the system does not see. Memory errors (ECC) are in hardware_events.",
+				ro, true, func(ctx context.Context, _ noInput) (string, error) {
+					out, err := m.memoryTool(env)
+					return limit(out), err
+				}),
+		)
+	}
 	if s.smartUsable() {
 		tools = append(tools,
 			registry.NewTool("hardware_disks", "Disk health (SMART)",

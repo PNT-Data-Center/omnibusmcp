@@ -1,6 +1,6 @@
 # Moduł hardware
 
-Moduł pokazuje stan sprzętu serwera w dwóch warstwach. Pierwsza to kontroler zarządzania (BMC, np. iDRAC w Dell PowerEdge, iLO w HPE): temperatury, wentylatory, zasilacze, napięcia, pamięć, dyski w slotach, rejestr zdarzeń sprzętowych, stan obudowy i zużycie energii. Druga to stan fizycznych dysków z SMART: wynik testu, atrybuty błędów, temperatura, zużycie SSD i historia self-testów. Dodatkowo moduł podaje tożsamość serwera z firmware (producent, model, numer seryjny, BIOS), która nie wymaga BMC.
+Moduł pokazuje stan sprzętu serwera w trzech warstwach. Pierwsza to kontroler zarządzania (BMC, np. iDRAC w Dell PowerEdge, iLO w HPE): temperatury, wentylatory, zasilacze, napięcia, pamięć, dyski w slotach, rejestr zdarzeń sprzętowych, stan obudowy i zużycie energii. Druga to stan fizycznych dysków z SMART: wynik testu, atrybuty błędów, temperatura, zużycie SSD i historia self-testów. Trzecia to moduły pamięci RAM: sloty, rozmiar, typ, prędkość, producent i numer seryjny, zczytane z tabel SMBIOS firmware'u. Dodatkowo moduł podaje tożsamość serwera z firmware (producent, model, numer seryjny, BIOS), która nie wymaga BMC.
 
 Moduł czyta BMC **lokalnie** przez interfejs IPMI (`/dev/ipmi0`) narzędziem `ipmitool`. Nie łączy się z BMC przez sieć i nie zna jego haseł. Dyski czyta narzędziem `smartctl` (pakiet smartmontools). Wszystkie narzędzia są w Tier 1 (tylko odczyt).
 
@@ -12,7 +12,8 @@ Moduł czyta BMC **lokalnie** przez interfejs IPMI (`/dev/ipmi0`) narzędziem `i
 |-------|-------|-------------|
 | **BMC** (`hardware_sensors`, `hardware_events`, kontrole `bmc`, `sensors`, `chassis`, `events`) | BMC jest wykryty, `hardware.ipmi` nie jest `false`, `ipmitool` jest zainstalowany, a usługa ma dostęp do `/dev/ipmi0` | czujniki, rejestr zdarzeń, obudowa i zasilanie |
 | **Dyski** (`hardware_disks`, `hardware_disk`, kontrola `disks`) | fizyczny host z dyskami, `hardware.smart` nie jest `false`, `smartctl` jest zainstalowany | SMART każdego dysku, także za kontrolerem MegaRAID/PERC |
-| **Tożsamość** (`hardware_overview`, zawsze) | zawsze | DMI, a także stan BMC i dysków albo wyjaśnienie, czego brakuje |
+| **Pamięć** (`hardware_memory`) | moduł jest aktywny, a firmware opisuje sloty pamięci (wpisy SMBIOS typu 17) | moduły w slotach, pojemność, prędkość, błędy konfiguracji; bez kontroli zdrowia (błędy ECC są w `hardware_events`) |
+| **Tożsamość** (`hardware_overview`, zawsze) | zawsze | DMI, a także stan BMC, dysków i pamięci albo wyjaśnienie, czego brakuje |
 
 Tryb ustalany jest przy starcie usługi. Po zainstalowaniu `ipmitool` lub `smartctl`, albo po zmianie dostępu do urządzenia, trzeba zrestartować usługę (`sudo systemctl restart omnibusmcp`). Narzędzia dysków pojawiają się w liście dopiero wtedy, gdy `smartctl` jest dostępny; bez niego kontrola `disks` podaje przyczynę jako WARN.
 
@@ -23,8 +24,9 @@ Tryb ustalany jest przy starcie usługi. Po zainstalowaniu `ipmitool` lub `smart
 - **Pakiet `ipmitool`** z repozytorium dystrybucji (Debian/Ubuntu: `apt install ipmitool`, AlmaLinux/RHEL: `dnf install ipmitool`, SUSE: `zypper install ipmitool`).
 - **Dyski**: fizyczny serwer z dyskami SATA lub SAS (na kontrolerze AHCI, HBA albo MegaRAID/PERC) albo NVMe.
 - **Pakiet `smartmontools`** (`smartctl`) z repozytorium dystrybucji (`apt install smartmontools`, `dnf install smartmontools`, `zypper install smartmontools`).
+- **Pamięć**: nic dodatkowego. Moduł czyta pliki `/sys/firmware/dmi/entries/<typ>-<n>/raw` (jądro udostępnia je tylko do odczytu dla root; usługa działa jako root) i parsuje tabele SMBIOS w procesie. Nie potrzebuje `dmidecode`, pakietów ani zmian w drop-in. Nie wymaga też dodatkowych capabilities.
 
-Przetestowane: Dell PowerEdge R740 (iDRAC 9, firmware 7.00) z pełnym zestawem narzędzi BMC; Dell PowerEdge R720 (kontroler PERC H710/H810) w trybie „tylko tożsamość” (bez ipmitool). SMART za kontrolerem MegaRAID/PERC przetestowany na dwóch serwerach Dell: z PERC H710/H810 i dyskami SATA (HDD i SSD, smartctl 7.4) oraz z PERC i dyskami SAS SSD (smartctl 7.5). Dyski podłączone bezpośrednio (SATA/SAS na AHCI/HBA) i NVMe nie były testowane na sprzęcie; zob. [Ograniczenia](#ograniczenia).
+Przetestowane: Dell PowerEdge R740 (iDRAC 9, firmware 7.00, SMBIOS 3.2) z pełnym zestawem narzędzi BMC; Dell PowerEdge R720 (iDRAC 7, kontroler PERC H710/H810, SMBIOS 2.7) z pełnym zestawem narzędzi BMC. Pamięć z tabel SMBIOS przetestowana na obu tych serwerach, także przy działającej usłudze z produkcyjnym hardeningiem systemd. SMART za kontrolerem MegaRAID/PERC przetestowany na dwóch serwerach Dell: z PERC H710/H810 i dyskami SATA (HDD i SSD, smartctl 7.4) oraz z PERC i dyskami SAS SSD (smartctl 7.5). Dyski podłączone bezpośrednio (SATA/SAS na AHCI/HBA) i NVMe nie były testowane na sprzęcie; zob. [Ograniczenia](#ograniczenia).
 
 ## Instalacja i uprawnienia
 
@@ -92,11 +94,12 @@ Wszystkie narzędzia są w Tier 1 (tylko odczyt). Wynik jest ograniczony rozmiar
 
 | Narzędzie | Dostępność | Co zwraca | Parametry |
 |-----------|------------|-----------|-----------|
-| `hardware_overview` | zawsze | Punkt startowy: producent i model z DMI, numer seryjny, BIOS; BMC (producent, firmware, IPMI, self-test, adres sieciowy, MAC); stan obudowy; pobór mocy; podsumowania czujników, zdarzeń SEL i części FRU; linia dysków (SMART) | — |
+| `hardware_overview` | zawsze | Punkt startowy: producent i model z DMI, numer seryjny, BIOS; BMC (producent, firmware, IPMI, self-test, adres sieciowy, MAC); stan obudowy; pobór mocy; podsumowania czujników, zdarzeń SEL i części FRU; linia pamięci i linia dysków (SMART) | — |
 | `hardware_sensors` | z BMC | Czujniki z odczytem, progami i stanem: temperatury, wentylatory, napięcia, prądy, moc (zasilacze i redundancja), sloty dysków, pamięć, procesory, bateria. Najpierw problemy (przekroczone progi lub stan usterki). | `type` (`temperature`, `fan`, `voltage`, `current`, `power`, `drive`, `memory`, `processor`, `battery`, `other`; domyślnie wszystkie), `state` (`all` domyślnie lub `problems`) |
 | `hardware_events` | z BMC | Rejestr zdarzeń BMC (SEL), od najnowszego: usterki sprzętowe z ważnością, zasilanie, ECC, progi, dyski, intruzja. Nagłówek podaje zajętość rejestru. | `since` (np. `24h`, `7d`, `30d`), `problems` (tylko usterki, ostrzeżenie lub krytyczne), `limit` (domyślnie 50, max 500) |
 | `hardware_disks` | fizyczny host z dyskami, `smartctl` | Tabela wszystkich fizycznych dysków z SMART: problemy na początku; model, numer seryjny, rozmiar, typ, wynik SMART, temperatura, godziny pracy, zużycie SSD, status. Pod tabelą sekcje `Problems` i `Notes`. | `state` (`all` domyślnie lub `problems`: dyski z problemem albo notatką) |
 | `hardware_disk` | j.w. | Szczegóły jednego dysku: tożsamość, urządzenie smartctl, status, problemy i notatki, ostatni self-test, tabela atrybutów ATA, log zdrowia NVMe, liczniki SAS, historia self-testów, 5 ostatnich wpisów logu błędów ATA | `disk` (wymagany): ID z `hardware_disks` (kolumna DISK, np. `sda`, `nvme0`, `megaraid,36`) albo numer seryjny |
+| `hardware_memory` | moduł aktywny, firmware opisuje sloty pamięci (SMBIOS typu 17) | Podsumowanie pamięci (zainstalowana ilość, sloty, maksymalna pojemność wg firmware, ile widzi system), tabela zajętych slotów, puste sloty, sekcja uwag | — |
 
 Argument `disk` jest sprawdzany względem listy wykrytych dysków; nie da się podać dowolnej ścieżki. Gdy numer `megaraid,N` powtarza się na kilku kontrolerach, ID ma postać `megaraid,N@busH`.
 
@@ -104,6 +107,7 @@ Przykład `hardware_overview` (Dell PowerEdge R740; numer seryjny i adresy zast�
 
 ```
 Server: Dell Inc. PowerEdge R740, serial number SERIAL001, BIOS 2.21.2 (02/19/2024)
+Memory: 128 GB in 8 of 24 slots (8 × 16 GB DDR4 RDIMM 2133 MT/s), error correction multi-bit ECC; details: hardware_memory
 BMC: Dell Inc., firmware 7.00, IPMI 2.0, self-test passed
 BMC network: static 192.0.2.10/255.255.254.0, gateway 192.0.2.20, MAC 02:00:00:00:00:01, VLAN Disabled
 Chassis: power on, power restore policy previous, intrusion inactive, faults: none, last restart cause: chassis power control command
@@ -117,6 +121,8 @@ FRU parts: PS2: PWR SPLY,750W,RDNT,ARTESYN (part 0PJMDNA02); BP1: DRIVE BACKPLAN
 ```
 
 Na hoście bez BMC linia BMC brzmi `BMC: none detected`. Gdy są dyski, `hardware_overview` dodaje linię `Disks (SMART): <podsumowanie> (details: hardware_disks)`, a przy problemie z odczytem `Disks (SMART): not read: <powód>`.
+
+Linia pamięci stoi zaraz po `Server:`. Gdy są uwagi (np. mieszane moduły), zamiast `details: hardware_memory` pojawia się `N note(s) and details: hardware_memory`. Gdy firmware nie opisuje slotów, linii nie ma. Gdy rekordów SMBIOS nie da się odczytać, linia brzmi `Memory: <powód>`.
 
 Przykład `hardware_events` (Dell PowerEdge R740, 5 wpisów):
 
@@ -182,6 +188,40 @@ Self-tests (newest first):
   Background short: Completed at 48247 h
 ```
 
+### Pamięć: `hardware_memory`
+
+`hardware_memory` nie przyjmuje argumentów. Dane pochodzą z tabel SMBIOS firmware'u: rekordy typu 16 (Physical Memory Array) opisują grupy slotów, a rekordy typu 17 (Memory Device) każdy slot. Moduł czyta je z `/sys/firmware/dmi/entries`, więc nie potrzebuje `dmidecode`.
+
+Na wyjściu są:
+- **Podsumowanie**: zainstalowana ilość, liczba zajętych slotów z liczbą wszystkich, typ, rozmiar i prędkość modułów oraz korekcja błędów z tablicy pamięci.
+- **Maksymalna pojemność** wg firmware'u (gdy podana).
+- **Ile widzi system**: `MemTotal` z `/proc/meminfo`. Część pamięci jest zarezerwowana przez firmware i jądro, więc wartość jest niższa niż zainstalowana.
+- **Tabela zajętych slotów**: SLOT, BANK (tylko gdy firmware podaje bank), SIZE, TYPE, SPEED, RANK, MANUFACTURER, PART NUMBER, SERIAL NUMBER. SPEED to prędkość skonfigurowana; gdy jest niższa od znamionowej, dopisane jest `(rated X)`.
+- **Puste sloty** w jednej linii, np. `Empty slots (16): A5-A12, B5-B12`.
+- **Notes** (sekcja uwag, gdy coś wymaga sprawdzenia): moduły różnych rozmiarów, różnych typów (np. RDIMM z LRDIMM), różnych prędkości znamionowych, moduły działające poniżej znamionowej prędkości, różne numery części, system widzi mniej niż 90 % zainstalowanej pamięci (mirroring lub sparing w BIOS albo moduł wyłączony przez firmware).
+
+Gdy BMC jest dostępny, na końcu jest odesłanie do `hardware_events`, gdzie są błędy ECC z rejestru SEL.
+
+Obsługiwane są rozmiary w KB i rozszerzone pole rozmiaru dla modułów od 32 GB. Starsze wersje SMBIOS mają krótsze rekordy; brakujące pola są pomijane. Wypełniacze firmware'u („Not Specified”, „SerNum0”, „Manufacturer0” i podobne) są traktowane jak brak wartości. Sloty z tablic innych niż pamięć systemowa są pomijane.
+
+Producenta podawanego jako kod JEDEC (np. `00AD00B300AD`, `80CE`) moduł zamienia na nazwę dla: Micron, Intel, SK Hynix, Infineon, Samsung, Elpida, Kingston, Corsair, Nanya, A-DATA i Crucial. Nieznane kody i nazwy tekstowe zostają bez zmian.
+
+Przykład `hardware_memory` (wartości przykładowe, numery seryjne zastąpione):
+
+```
+Memory: 128 GB in 8 of 24 slots (8 × 16 GB DDR4 RDIMM 2133 MT/s), error correction multi-bit ECC
+Maximum capacity (firmware): 768 GB
+Seen by the operating system: 125.8 GB (MemTotal; firmware and kernel reserve part of it)
+
+SLOT  SIZE   TYPE        SPEED      RANK  MANUFACTURER  PART NUMBER        SERIAL NUMBER
+A1    16 GB  DDR4 RDIMM  2133 MT/s  2     Micron        36ASF2G72PZ-2G1A2  SN0001
+A2    16 GB  DDR4 RDIMM  2133 MT/s  2     Micron        36ASF2G72PZ-2G1A2  SN0002
+...
+B4    16 GB  DDR4 RDIMM  2133 MT/s  2     Micron        36ASF2G72PZ-2G1A2  SN0008
+
+Empty slots (16): A5-A12, B5-B12
+```
+
 ### Odczyt SMART
 
 Moduł wywołuje `smartctl` tylko w dwóch postaciach:
@@ -240,6 +280,8 @@ Przykład fragmentu `health_summary`:
 
 Gdy BMC nie odpowiada, kontrole `sensors`, `chassis` i `events` dostają status UNKNOWN z adnotacją „skipped”.
 
+Pamięć nie ma osobnej kontroli. Błędy ECC są w rejestrze zdarzeń (kontrola `events`), a stan modułów pokazuje `hardware_memory`.
+
 ## Klasyfikacja ważności
 
 Ważność wynika z tekstów, które ipmitool podaje dla każdego czujnika i wpisu SEL. Dla dysków zob. [Ocena zdrowia dysku](#ocena-zdrowia-dysku).
@@ -287,7 +329,7 @@ Czujniki bez odczytu (nieobecne lub wyłączone sloty i moduły) nie są ocenian
 - **Urządzenia z prawem zapisu i capabilities**: drop-in daje usłudze prawo `rw` na `/dev/ipmi0`, a dla MegaRAID/PERC także na `/dev/megaraid_sas_ioctl_node` i CAP_SYS_ADMIN. Przez te urządzenia i tę capability ipmitool albo smartctl mogłyby zmienić BMC lub konfigurację RAID. Moduł wywołuje tylko polecenia odczytu. Przy `hardware.smart_sys_admin: false` CAP_SYS_ADMIN nie jest przyznawany.
 - **Dyski bezpośrednie**: `PrivateDevices=no` odsłania `/dev` hosta usłudze, ale `DevicePolicy=closed` i `DeviceAllow` ograniczają dostęp do urządzeń blokowych `sd` (tylko odczyt) i NVMe (tylko odczyt). CAP_SYS_RAWIO jest potrzebne do ATA przez SG_IO.
 - **Brak danych logowania**: komunikacja lokalna (in-band) nie wymaga hasła do BMC i nie przechowuje żadnych sekretów.
-- **Dane identyfikujące**: `hardware_overview` zwraca numer seryjny (service tag), adres IP i MAC interfejsu BMC. `hardware_disks` i `hardware_disk` zwracają numery seryjne dysków. Wyniki trafiają do agenta i do dziennika audytu, więc traktuj je jak dane inwentarza.
+- **Dane identyfikujące**: `hardware_overview` zwraca numer seryjny (service tag), adres IP i MAC interfejsu BMC. `hardware_disks` i `hardware_disk` zwracają numery seryjne dysków, a `hardware_memory` numery seryjne i części modułów pamięci. Wyniki trafiają do agenta i do dziennika audytu, więc traktuj je jak dane inwentarza.
 - **Sandbox**: poza częściami z drop-in usługa nie dostaje capabilities ani innych urządzeń. Zob. [Bezpieczeństwo](../security.md).
 
 ## Rozwiązywanie problemów
@@ -316,6 +358,14 @@ Komunikaty dotyczące dysków:
 | `NVMe health log not read: it needs CAP_SYS_ADMIN (hardware.smart_sys_admin)` | Zamierzone przy `smart_sys_admin: false` (tylko tożsamość NVMe). Aby czytać log zdrowia, ustaw `auto` i uruchom `omnibusmcp install`. |
 | `logical volumes of a ... RAID controller (...): the disks behind it are not supported` | Woluminy kontrolera innego niż MegaRAID są pomijane; dysków za nim moduł nie czyta. |
 
+Komunikaty dotyczące pamięci:
+
+| Sytuacja | Co zrobić |
+|----------|-----------|
+| brak narzędzia `hardware_memory` na liście | Zamierzone, gdy firmware nie opisuje slotów pamięci (wpisów SMBIOS typu 17), np. na maszynie wirtualnej. Narzędzie wymaga też aktywnego modułu `hardware` (BMC lub fizyczne dyski). |
+| linia `Memory: <powód>` w `hardware_overview` | Nie udało się odczytać rekordów SMBIOS. Sprawdź, czy katalog `/sys/firmware/dmi/entries` istnieje i czy usługa go widzi. |
+| `Notes` z informacją o części pamięci wyłączonej przez firmware | Sprawdź zdarzenia (`hardware_events`) pod kątem błędów pamięci oraz ustawienia mirroring/sparing w BIOS. Jeśli moduł jest uszkodzony, a firmware nadal go opisuje, narzędzie też go pokaże. |
+
 Ostrzeżenia z instalatora (linia `warning:` w wyjściu `install`):
 
 - `ipmitool not installed (--no-packages)` lub `smartmontools not installed (--no-packages)`: zainstaluj pakiet ręcznie i zrestartuj usługę.
@@ -334,3 +384,6 @@ Ostrzeżenia z instalatora (linia `warning:` w wyjściu `install`):
 - **Czas zdarzeń**: ipmitool drukuje czasy SEL w strefie czasowej hosta. Zły zegar BMC daje złe czasy; moduł go nie koryguje.
 - **Przetestowane platformy BMC**: Dell PowerEdge R740 (iDRAC 9) z pełnym zestawem i R720 bez ipmitool. Inni producenci i inne generacje BMC mogą mieć inne teksty czujników; wtedy klasyfikacja może być inna niż opisano.
 - **Start usługi**: dostępność narzędzi zapada przy starcie. Po zmianie pakietów albo drop-in zrestartuj usługę.
+- **Pamięć: dane z firmware**: `hardware_memory` pokazuje stan z rozruchu, tak jak podał go firmware. Niektóre firmware'y nadal wypisują moduł wyłączony po błędach, a wtedy narzędzie też go pokaże. Moduł nie wykrywa błędów sam; od tego jest `hardware_events`.
+- **Pamięć: producenci**: lista nazw producentów (kody JEDEC) jest ograniczona. Inne kody pokazywane są surowo.
+- **Pamięć: brak liczników ECC per moduł**: moduł nie czyta liczników błędów EDAC (`/sys/devices/system/edac`). Taka rozbudowa jest możliwa w przyszłości.

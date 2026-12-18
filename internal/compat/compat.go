@@ -31,8 +31,8 @@ var names = map[Product]string{
 	PVE: "Proxmox VE", PBS: "Proxmox Backup Server", Docker: "Docker Engine", Ceph: "Ceph",
 }
 
-// Tested lists "major.minor" versions with an e2e test report in
-// test-reports/. Add a version only after running the e2e suites on it.
+// Tested lists "major.minor" versions with a recorded end-to-end test
+// report. Add a version only after running the e2e suites on it.
 var Tested = map[Product][]string{
 	Debian: {"13"},
 	PVE:    {"9.2"},

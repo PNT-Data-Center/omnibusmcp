@@ -17,8 +17,8 @@ import (
 // (e.g. /etc/os-release).
 var readRoots = []string{"/etc", "/var/log", "/proc", "/sys", "/run", "/usr/lib", "/usr/share", "/lib", "/opt"}
 
-// Secrets are refused even under the readable roots (ADR-026). The project
-// accepts that ordinary configuration may contain secrets (ADR-007), but
+// Secrets are refused even under the readable roots. The project accepts
+// that ordinary configuration may contain secrets, but
 // credential stores and private keys have no diagnostic value and some of
 // them escalate read-only access to full control (e.g. Proxmox authkey.key
 // signs API tickets).

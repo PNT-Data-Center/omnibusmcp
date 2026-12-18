@@ -19,7 +19,7 @@ import (
 	"github.com/PNT-Data-Center/omnibusmcp/internal/ui"
 )
 
-// serviceCaps is the capability bounding set of the service (ADR-021); the
+// serviceCaps is the capability bounding set of the service; the
 // hardware drop-in repeats it with the capabilities it adds.
 const serviceCaps = "CAP_DAC_READ_SEARCH CAP_SYS_PTRACE CAP_NET_BIND_SERVICE"
 
@@ -412,7 +412,7 @@ RestartSec=5s
 RestartPreventExitStatus=78
 User=root
 
-# Hardening (ADR-021). Diagnostics need root, so limit what root can do here.
+# Hardening. Diagnostics need root, so limit what root can do here.
 # Capabilities: read any file (DAC_READ_SEARCH), see other processes' sockets
 # and fds for ss -p (SYS_PTRACE), bind a port below 1024 if configured.
 CapabilityBoundingSet={{.Caps}}

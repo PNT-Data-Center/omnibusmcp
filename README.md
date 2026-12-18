@@ -2,7 +2,7 @@
 
 Dedykowany serwer Model Context Protocol (MCP) dla hostów Linux, umożliwiający agentom LLM szybką diagnozę bieżącego stanu serwera i kluczowych usług infrastrukturalnych.
 
-**Status**: Wersja 0.7.0 — etapy 2–5 ukończone, moduły linux, containers (Docker), proxmox, pbs, ceph, hardware (IPMI i SMART) (Tier 1). Wykonanie: Go 1.25+, go-sdk v1.8.0, 52 narzędzia (51 w modułach + health\_summary), audyt, tiery, executor (RunData, limit równoczesnych), serwer HTTP/Bearer, install/uninstall/status/upgrade, TLS, hardening systemd, kolory CLI, zgodność wersji. Testowane na Debian 13, Proxmox VE 9.2, Proxmox Backup Server 4.0 i Ceph 18.2 / 20.2.
+**Status**: Wersja 0.8.0 — etapy 2–5 ukończone, moduły linux, containers (Docker), proxmox, pbs, ceph, hardware (IPMI, SMART i pamięć RAM) (Tier 1). Wykonanie: Go 1.25+, go-sdk v1.8.0, 53 narzędzia (52 w modułach + health\_summary), audyt, tiery, executor (RunData, limit równoczesnych), serwer HTTP/Bearer, install/uninstall/status/upgrade, TLS, hardening systemd, kolory CLI, zgodność wersji. Testowane na Debian 13, Proxmox VE 9.2, Proxmox Backup Server 4.0 i Ceph 18.2 / 20.2.
 
 ## Funkcjonalności
 
@@ -33,7 +33,7 @@ flowchart TB
                 pve["proxmox"]
                 pbs["pbs"]
                 ceph["ceph"]
-                hw["hardware<br/>(BMC, IPMI, SMART)"]
+                hw["hardware<br/>(BMC, IPMI, SMART, pamięć)"]
             end
             exec["Executor<br/>stałe argv, bez shella · timeouty · limity wyjścia"]
             files["Polityka plików<br/>dozwolone katalogi + lista odmów (klucze, sekrety)"]
@@ -70,12 +70,12 @@ Domyślny nasłuch to `127.0.0.1:8765`; dostęp z sieci wymaga `--listen`, a adr
 | [**proxmox**](docs/modules/proxmox.md)       | Proxmox VE: węzeł, klaster/kworum, VM i kontenery, storage, zadania, aktualizacje, backupy | 10 narzędzi | `/etc/pve` + `pvesh`                           |
 | [**pbs**](docs/modules/pbs.md)               | Proxmox Backup Server: datastore'y, garbage collection, backupy, zadania, aktualizacje     | 8 narzędzi  | `/etc/proxmox-backup` + `proxmox-backup-debug` |
 | [**ceph**](docs/modules/ceph.md)             | Ceph (cephadm, Proxmox VE): stan klastra, OSD, pule, PG, CephFS; demony, dyski, crashe i logi tego hosta | 9 narzędzi (7 w trybie pełnym) | `/etc/pve/ceph.conf` lub `/var/lib/ceph`      |
-| [**hardware**](docs/modules/hardware.md) | Sprzęt serwera: BMC przez IPMI (czujniki, rejestr zdarzeń, obudowa i zasilanie, FRU), dyski przez SMART (także za PERC); tożsamość z DMI | 5 narzędzi (overview zawsze; sensors i events z BMC; disks i disk ze smartctl) | BMC (`/dev/ipmi0`) lub fizyczne dyski + `smartctl` |
+| [**hardware**](docs/modules/hardware.md) | Sprzęt serwera: BMC przez IPMI (czujniki, rejestr zdarzeń, obudowa i zasilanie, FRU), dyski przez SMART (także za PERC), pamięć RAM z SMBIOS; tożsamość z DMI | 6 narzędzi (overview zawsze; sensors i events z BMC; disks i disk ze smartctl; memory z SMBIOS) | BMC (`/dev/ipmi0`) lub fizyczne dyski + `smartctl` |
 
 
 Wszystkie narzędzia działają w Tier 1 (tylko odczyt). Moduł ceph zakłada klucz `client.omnibusmcp` tylko do odczytu, co opisuje [dokumentacja modułu](docs/modules/ceph.md). Tier 2 funkcjonalności (restartowanie usług) będą określone dla poszczególnych modułów w fazie wdrażania. Konfiguracja modułów (auto-detekcja, jawna lista): [docs/modules/README.md](docs/modules/README.md).
 
-Moduł hardware czyta sensory i rejestr zdarzeń BMC przez `ipmitool` (narzędzie z repozytorium dystrybucji) i wymaga dostępu do `/dev/ipmi0`, który `install` udostępnia usłudze na hostach z BMC. Na fizycznych serwerach z dyskami (SATA, SAS, NVMe, także za kontrolerem MegaRAID/PERC) czyta stan SMART narzędziem `smartctl` z pakietu `smartmontools`. Dostęp do dysków i kontrolera przyznaje ten sam drop-in; CAP_SYS_ADMIN tylko tam, gdzie SMART go wymaga, i można go wyłączyć w `config.yaml`. Szczegóły: [moduł hardware](docs/modules/hardware.md).
+Moduł hardware czyta sensory i rejestr zdarzeń BMC przez `ipmitool` (narzędzie z repozytorium dystrybucji) i wymaga dostępu do `/dev/ipmi0`, który `install` udostępnia usłudze na hostach z BMC. Na fizycznych serwerach z dyskami (SATA, SAS, NVMe, także za kontrolerem MegaRAID/PERC) czyta stan SMART narzędziem `smartctl` z pakietu `smartmontools`. Dostęp do dysków i kontrolera przyznaje ten sam drop-in; CAP_SYS_ADMIN tylko tam, gdzie SMART go wymaga, i można go wyłączyć w `config.yaml`. Moduły pamięci RAM (sloty, rozmiar, typ, prędkość, numery seryjne) `hardware_memory` czyta z tabel SMBIOS firmware'u, bez dodatkowych pakietów i uprawnień. Szczegóły: [moduł hardware](docs/modules/hardware.md).
 
 ## Wymagania
 
@@ -108,7 +108,7 @@ Opcje skryptu: `--version vX.Y.Z`, `--install [parametry]`, `--help`; zmienne: `
 Każde wydanie zawiera statyczne binarki `omnibusmcp-linux-amd64` i `omnibusmcp-linux-arm64` oraz plik `SHA256SUMS`.
 
 ```bash
-VER=v0.7.0
+VER=v0.8.0
 ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
 
 BASE="https://github.com/PNT-Data-Center/omnibusmcp/releases/download/$VER"
@@ -117,7 +117,7 @@ curl -fsSLO "$BASE/SHA256SUMS"
 
 sha256sum -c --ignore-missing SHA256SUMS
 install -m 0755 "omnibusmcp-linux-$ARCH" /usr/local/bin/omnibusmcp
-omnibusmcp version            # omnibusmcp v0.7.0
+omnibusmcp version            # omnibusmcp v0.8.0
 omnibusmcp install            # dalej: docs/service.md
 ```
 
@@ -127,10 +127,10 @@ omnibusmcp install            # dalej: docs/service.md
 
 ```bash
 # Zainstaluj wydanie bezpośrednio przez Go (Go 1.25+)
-go install github.com/PNT-Data-Center/omnibusmcp/cmd/omnibusmcp@v0.7.0
+go install github.com/PNT-Data-Center/omnibusmcp/cmd/omnibusmcp@v0.8.0
 
 # Binarka zainstalowana w $GOPATH/bin/omnibusmcp (domyślnie ~/go/bin/)
-omnibusmcp version            # omnibusmcp v0.7.0
+omnibusmcp version            # omnibusmcp v0.8.0
 ```
 
 **Build ze źródeł z wersją**:
@@ -140,8 +140,8 @@ omnibusmcp version            # omnibusmcp v0.7.0
 git clone https://github.com/PNT-Data-Center/omnibusmcp.git
 cd omnibusmcp
 
-# Checkout wersji 0.7.0
-git checkout v0.7.0
+# Checkout wersji 0.8.0
+git checkout v0.8.0
 
 # Budowanie z wersją (pseudowersja z Git)
 CGO_ENABLED=0 go build -trimpath \
@@ -149,7 +149,7 @@ CGO_ENABLED=0 go build -trimpath \
   -o omnibusmcp ./cmd/omnibusmcp
 
 # Sprawdzenie wersji
-./omnibusmcp version          # omnibusmcp v0.7.0
+./omnibusmcp version          # omnibusmcp v0.8.0
 
 # Wyświetlenie dostępnych poleceń
 ./omnibusmcp --help
@@ -360,7 +360,7 @@ omnibusmcp/
 **Gotowe**
 
 - Rdzeń: konfiguracja, rejestr narzędzi z tierami, executor, audyt, auto-detekcja modułów
-- Moduły Tier 1 (read-only): linux, containers (Docker), proxmox (Proxmox VE), pbs (Proxmox Backup Server), ceph (cephadm i pakiety, także pveceph; testy na klastrach w toku), hardware (IPMI: czujniki, SEL, obudowa; SMART: dyski, także za PERC)
+- Moduły Tier 1 (read-only): linux, containers (Docker), proxmox (Proxmox VE), pbs (Proxmox Backup Server), ceph (cephadm i pakiety, także pveceph; testy na klastrach w toku), hardware (IPMI: czujniki, SEL, obudowa; SMART: dyski, także za PERC; pamięć RAM z SMBIOS)
 - `health_summary`, instalacja jako usługa systemd z hardeningiem, `status`, TLS self-signed z automatycznym odnawianiem
 - Zgodność wersji produktów, tolerancyjny dekoder JSON, testy kontraktowe na zanonimizowanych nagraniach API
 - Wydania binarne linux/amd64 i linux/arm64 z sumami SHA256

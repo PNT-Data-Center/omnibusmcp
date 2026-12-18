@@ -9,7 +9,7 @@
 | **[proxmox](proxmox.md)** | Proxmox VE: węzeł, klaster/kworum, VM i kontenery, storage, zadania, aktualizacje, backupy | 10 narzędzi | `/etc/pve` + `pvesh` |
 | **[pbs](pbs.md)** | Proxmox Backup Server: datastore'y, garbage collection, backupy, zadania, aktualizacje | 8 narzędzi | `/etc/proxmox-backup` + `proxmox-backup-debug` |
 | **[ceph](ceph.md)** | Ceph (cephadm, Proxmox VE pveceph): stan klastra, OSD, pule, PG, CephFS; demony, dyski, crashe i logi tego hosta | 9 narzędzi (7 w trybie pełnym) | `/etc/pve/ceph.conf` lub dane demonów w `/var/lib/ceph` |
-| **[hardware](hardware.md)** | Sprzęt serwera: BMC przez IPMI (czujniki, rejestr zdarzeń, obudowa i zasilanie, FRU), dyski przez SMART (także za PERC); tożsamość z DMI | 5 narzędzi (overview zawsze; sensors i events z BMC; disks i disk z smartctl) | sprzętowy BMC (`/dev/ipmi0`) albo fizyczne dyski |
+| **[hardware](hardware.md)** | Sprzęt serwera: BMC przez IPMI (czujniki, rejestr zdarzeń, obudowa i zasilanie, FRU), dyski przez SMART (także za PERC), pamięć RAM z SMBIOS; tożsamość z DMI | 6 narzędzi (overview zawsze; sensors i events z BMC; disks i disk z smartctl; memory z SMBIOS) | sprzętowy BMC (`/dev/ipmi0`) albo fizyczne dyski |
 
 ## Konfiguracja modułów
 
@@ -40,6 +40,7 @@ Moduły w OmnibusMCP są definiowane w sekcji `modules:` w `/etc/omnibusmcp/conf
 - **hardware** — dostępny, jeśli host ma BMC albo fizyczne dyski:
   - BMC: wpis SMBIOS typu 38 (IPMI Device Information), interfejs w `/sys/class/ipmi` **albo** węzeł `/dev/ipmi0`
   - Dyski: fizyczne dyski SATA, SAS lub NVMe, także za kontrolerem MegaRAID/PERC (woluminy RAID nie liczą się)
+  - Pamięć (`hardware_memory`) jest dostępna w aktywnym module, gdy firmware opisuje sloty pamięci (wpisy SMBIOS typu 17)
   - Maszyny wirtualne zwykle nie mają BMC ani fizycznych dysków, więc moduł się nie włącza
 
 ### Jawna lista modułów
