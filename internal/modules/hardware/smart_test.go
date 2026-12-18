@@ -72,8 +72,9 @@ func (f *fakeSmartctl) run(_ context.Context, _ *registry.Env, _ time.Duration, 
 func setupSmart(t *testing.T, replace map[string]fixture, sysAdmin bool) (*Module, *registry.Env, *fakeSmartctl) {
 	t.Helper()
 	f := &fakeSmartctl{t: t, replace: replace}
-	old, oldStatus := runSmartctl, procStatus
+	old, oldStatus, oldClassify := runSmartctl, procStatus, classifySD
 	runSmartctl = f.run
+	useSysfs(map[string]hwdetect.DiskKind{"sda": hwdetect.DiskRAIDVolume})
 	procStatus = filepath.Join(t.TempDir(), "status")
 	capBnd := "000001ffffffffff"
 	if !sysAdmin {
@@ -82,7 +83,7 @@ func setupSmart(t *testing.T, replace map[string]fixture, sysAdmin bool) (*Modul
 	os.WriteFile(procStatus, []byte("Name:\tomnibusmcp\nCapBnd:\t"+capBnd+"\n"), 0o644)
 	smartCache = nil
 	t.Cleanup(func() {
-		runSmartctl, procStatus = old, oldStatus
+		runSmartctl, procStatus, classifySD = old, oldStatus, oldClassify
 		smartCache = nil
 	})
 	m := &Module{}
@@ -90,6 +91,16 @@ func setupSmart(t *testing.T, replace map[string]fixture, sysAdmin bool) (*Modul
 	m.s = site{SmartEnabled: true, SysAdmin: true, SmartTool: true,
 		Disks: hwdetect.Disks{MegaRAID: true, NVMe: []string{"nvme0"}, RAIDVolumes: map[string][]string{"megaraid_sas": {"sda"}}}}
 	return m, &registry.Env{Cfg: config.Default()}, f
+}
+
+// useSysfs makes sysfs describe the given SCSI disks; others are unknown.
+func useSysfs(kinds map[string]hwdetect.DiskKind) {
+	classifySD = func(name string) (hwdetect.DiskKind, string) {
+		if k := kinds[name]; k == hwdetect.DiskRAIDVolume {
+			return k, "megaraid_sas"
+		}
+		return kinds[name], ""
+	}
 }
 
 func diskByID(t *testing.T, set *diskSet, id string) *disk {
@@ -372,5 +383,79 @@ func TestMegaRAIDNotRead(t *testing.T) {
 				t.Errorf("check: %+v", chk)
 			}
 		})
+	}
+}
+
+// A PERC server with NVMe drives: the service sees the host's /dev, so
+// "smartctl --scan" lists the PERC volume and a USB stick, which the
+// device policy does not let it open. They are classified from sysfs and
+// never read; no permission problem is reported.
+func TestVolumesClassifiedFromSysfs(t *testing.T) {
+	scan := `{"smartctl": {"version": [7, 4]}, "devices": [
+		{"name": "/dev/sda", "type": "scsi", "protocol": "SCSI"},
+		{"name": "/dev/sdb", "type": "scsi", "protocol": "SCSI"},
+		{"name": "/dev/bus/0", "type": "megaraid,0", "protocol": "SCSI"},
+		{"name": "/dev/nvme0", "type": "nvme", "protocol": "NVMe"}]}`
+	m, env, _ := setupSmart(t, nil, true)
+	useSysfs(map[string]hwdetect.DiskKind{"sda": hwdetect.DiskRAIDVolume, "sdb": hwdetect.DiskIgnored})
+	m.s.Disks = hwdetect.Disks{MegaRAID: true, NVMe: []string{"nvme0"}, RAIDVolumes: map[string][]string{"megaraid_sas": {"sda"}}}
+	old := runSmartctl
+	runSmartctl = func(ctx context.Context, env *registry.Env, d time.Duration, args []string) (string, int, error) {
+		if args[0] == "--scan" {
+			return scan, 0, nil
+		}
+		if dev := args[len(args)-1]; dev == "/dev/sda" || dev == "/dev/sdb" {
+			t.Errorf("smartctl ran on %s", dev)
+			return "", 0, errors.New("Smartctl open device: " + dev + " failed: Operation not permitted")
+		}
+		return old(ctx, env, d, args)
+	}
+	set, err := readDisks(context.Background(), env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := diskIDs(set); got != "nvme0, megaraid,0" || strings.Join(set.volumes, ",") != "sda" {
+		t.Errorf("disks %q, volumes %q", got, set.volumes)
+	}
+	chk := evalDisks(set, m.s, m)
+	if strings.Contains(chk.Detail, "not read") || strings.Contains(chk.Detail, "rerun omnibusmcp install") {
+		t.Errorf("check reports an access problem: %+v", chk)
+	}
+	out, _ := m.disksTool(context.Background(), env, disksInput{})
+	if !strings.Contains(out, "RAID volumes skipped (not physical disks): sda") || strings.Contains(out, "sdb") {
+		t.Errorf("hardware_disks:\n%s", out)
+	}
+
+	// Without sysfs (unknown disks) smartctl still reads them, and a
+	// volume is recognized from its answer.
+	smartCache = nil
+	useSysfs(nil)
+	runSmartctl = old
+	set, err = readDisks(context.Background(), env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(set.volumes, ",") != "sda" {
+		t.Errorf("volume not recognized from smartctl: %q", set.volumes)
+	}
+
+	// A direct disk the sandbox refuses: the installer grants access to
+	// such disks, so rerunning it is the advice.
+	smartCache = nil
+	useSysfs(map[string]hwdetect.DiskKind{"sda": hwdetect.DiskDirect})
+	runSmartctl = func(ctx context.Context, env *registry.Env, d time.Duration, args []string) (string, int, error) {
+		if args[len(args)-1] == "/dev/sda" {
+			return "", 0, errors.New("Smartctl open device: /dev/sda failed: Operation not permitted")
+		}
+		return old(ctx, env, d, args)
+	}
+	set, err = readDisks(context.Background(), env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	notes, fixable := m.accessNotes(set, m.s)
+	if chk := evalDisks(set, m.s, m); !strings.Contains(chk.Detail, "sda not read") || !fixable ||
+		!strings.Contains(strings.Join(notes, ";"), "rerun omnibusmcp install (it grants the service read access to the disks)") {
+		t.Errorf("refused direct disk: %+v, notes %q", chk, notes)
 	}
 }

@@ -47,6 +47,46 @@ func (d Disks) Any() bool { return len(d.Direct) > 0 || len(d.NVMe) > 0 || d.Meg
 
 var hostRe = regexp.MustCompile(`/host([0-9]+)/`)
 
+// DiskKind says how a SCSI disk (/dev/sdX) is reached.
+type DiskKind int
+
+const (
+	// DiskUnknown: sysfs does not describe the disk.
+	DiskUnknown DiskKind = iota
+	// DiskDirect: a disk on a plain controller (AHCI, SAS HBA); SMART is
+	// read through its /dev/sdX.
+	DiskDirect
+	// DiskRAIDVolume: a logical volume of a RAID controller, not a
+	// physical disk.
+	DiskRAIDVolume
+	// DiskIgnored: USB, removable or emulated by a hypervisor; not read.
+	DiskIgnored
+)
+
+// ClassifySD tells what the block device name (sda, sdb...) is; for a RAID
+// volume driver names the controller's driver. The installer and the
+// hardware module use it, so they agree on which disks are read. It reads
+// only sysfs, which stays visible inside the service sandbox.
+func ClassifySD(name string) (kind DiskKind, driver string) {
+	path, err := filepath.EvalSymlinks(filepath.Join(SysBlock, name))
+	if err != nil {
+		return DiskUnknown, ""
+	}
+	if strings.Contains(path, "/usb") || readTrim(filepath.Join(SysBlock, name, "removable")) == "1" {
+		return DiskIgnored, ""
+	}
+	if anyPrefix(strings.ToUpper(readTrim(filepath.Join(SysBlock, name, "device", "vendor"))), virtualVendors) {
+		return DiskIgnored, ""
+	}
+	if m := hostRe.FindStringSubmatch(path); m != nil {
+		driver = readTrim(filepath.Join(SCSIHosts, "host"+m[1], "proc_name"))
+	}
+	if raidDrivers[driver] {
+		return DiskRAIDVolume, driver
+	}
+	return DiskDirect, ""
+}
+
 // ScanDisks classifies the block devices of the host. It reads only sysfs
 // and /proc, which stay visible inside the service sandbox.
 func ScanDisks() Disks {
@@ -57,26 +97,12 @@ func ScanDisks() Disks {
 		if !strings.HasPrefix(name, "sd") {
 			continue
 		}
-		path, err := filepath.EvalSymlinks(filepath.Join(SysBlock, name))
-		if err != nil || strings.Contains(path, "/usb") {
-			continue
-		}
-		if readTrim(filepath.Join(SysBlock, name, "removable")) == "1" {
-			continue
-		}
-		vendor := strings.ToUpper(readTrim(filepath.Join(SysBlock, name, "device", "vendor")))
-		if anyPrefix(vendor, virtualVendors) {
-			continue
-		}
-		driver := ""
-		if m := hostRe.FindStringSubmatch(path); m != nil {
-			driver = readTrim(filepath.Join(SCSIHosts, "host"+m[1], "proc_name"))
-		}
-		if raidDrivers[driver] {
+		switch kind, driver := ClassifySD(name); kind {
+		case DiskRAIDVolume:
 			d.RAIDVolumes[driver] = append(d.RAIDVolumes[driver], name)
-			continue
+		case DiskDirect:
+			d.Direct = append(d.Direct, name)
 		}
-		d.Direct = append(d.Direct, name)
 	}
 	ctrls, _ := os.ReadDir(NVMeClass)
 	for _, c := range ctrls {

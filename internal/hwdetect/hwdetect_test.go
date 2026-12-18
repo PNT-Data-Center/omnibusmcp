@@ -71,6 +71,27 @@ func TestScanDisks(t *testing.T) {
 	}
 }
 
+func TestClassifySD(t *testing.T) {
+	// A Dell server with a PERC volume and a USB stick (sdb).
+	root := fakeSys(t)
+	scsiHost(root, "0", "megaraid_sas")
+	scsiHost(root, "5", "ahci")
+	scsiHost(root, "9", "usb-storage")
+	blockDev(t, root, "sda", "pci0000:00/0000:00:01.0/0000:03:00.0/host0/target0:2:0/0:2:0:0", "DELL", "0")
+	blockDev(t, root, "sdb", "pci0000:00/0000:00:14.0/usb1/1-3/1-3:1.0/host9/target9:0:0/9:0:0:0", "General", "1")
+	blockDev(t, root, "sdc", "pci0000:00/0000:00:1f.2/ata1/host5/target5:0:0/5:0:0:0", "ATA", "0")
+	for name, want := range map[string]struct {
+		kind   DiskKind
+		driver string
+	}{
+		"sda": {DiskRAIDVolume, "megaraid_sas"}, "sdb": {DiskIgnored, ""}, "sdc": {DiskDirect, ""}, "sdz": {DiskUnknown, ""},
+	} {
+		if k, d := ClassifySD(name); k != want.kind || d != want.driver {
+			t.Errorf("%s: kind %d driver %q, want %d %q", name, k, d, want.kind, want.driver)
+		}
+	}
+}
+
 func TestVirtual(t *testing.T) {
 	fakeSys(t)
 	os.WriteFile(ProcCPUInfo, []byte("processor\t: 0\nflags\t\t: fpu vme sse2 hypervisor lahf_lm\n"), 0o644)

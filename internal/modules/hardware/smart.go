@@ -13,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/PNT-Data-Center/omnibusmcp/internal/hwdetect"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/registry"
 )
 
@@ -53,6 +54,9 @@ var (
 
 	// procStatus holds the capability sets of this process.
 	procStatus = "/proc/self/status"
+
+	// classifySD tells from sysfs what a /dev/sdX is; tests replace it.
+	classifySD = hwdetect.ClassifySD
 )
 
 // diskSet is one reading of all disks.
@@ -60,7 +64,7 @@ type diskSet struct {
 	at      time.Time
 	version string // smartctl version
 	disks   []*disk
-	volumes []string // RAID logical volumes smartctl saw (not physical disks)
+	volumes []string // RAID logical volumes (not physical disks), not read
 }
 
 // disk is the health of one physical disk.
@@ -158,6 +162,7 @@ func scanDisks(ctx context.Context, env *registry.Env) (*diskSet, error) {
 		set.disks = append(set.disks, dk)
 	}
 	assignIDs(set.disks)
+	set.disks, set.volumes = sortOut(set.disks)
 
 	sem := make(chan struct{}, smartParallel)
 	var wg sync.WaitGroup
@@ -186,8 +191,8 @@ func scanDisks(ctx context.Context, env *registry.Env) (*diskSet, error) {
 	}
 	wg.Wait()
 
-	// Logical volumes of a RAID controller are listed by --scan as SCSI
-	// disks; smartctl refuses them and names the controller.
+	// RAID volumes sysfs did not reveal: smartctl refuses them and names
+	// the controller.
 	kept := set.disks[:0]
 	for _, dk := range set.disks {
 		if dk.raidVolume() {
@@ -198,6 +203,28 @@ func scanDisks(ctx context.Context, env *registry.Env) (*diskSet, error) {
 	}
 	set.disks = kept
 	return set, nil
+}
+
+// sortOut keeps the disks worth reading. SCSI disks are classified from
+// sysfs first, as the installer does: a RAID volume is not a physical disk
+// (the disks behind a MegaRAID/PERC controller are read through it), and
+// USB, removable or emulated disks are not read. The installer grants no
+// access to them, so opening them could fail and look like a permission
+// problem.
+func sortOut(disks []*disk) (keep []*disk, volumes []string) {
+	for _, dk := range disks {
+		if strings.HasPrefix(dk.Name, "/dev/sd") && !strings.HasPrefix(dk.Type, "megaraid,") {
+			switch kind, _ := classifySD(filepath.Base(dk.Name)); kind {
+			case hwdetect.DiskRAIDVolume:
+				volumes = append(volumes, dk.ID)
+				continue
+			case hwdetect.DiskIgnored:
+				continue
+			}
+		}
+		keep = append(keep, dk)
+	}
+	return keep, volumes
 }
 
 // assignIDs names disks: sda, nvme0, megaraid,36 (with @busN when the same

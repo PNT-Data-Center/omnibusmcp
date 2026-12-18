@@ -231,7 +231,15 @@ Moduł wywołuje `smartctl` tylko w dwóch postaciach:
 
 Opcja `-n standby` sprawia, że dysk uśpiony nie jest budzony; jest raportowany jako „in standby, not woken up” i ma status OK. Moduł **nigdy nie uruchamia self-testów** i nie zmienia konfiguracji dysków.
 
-Woluminy RAID (np. `/dev/sda` na PERC) są pomijane, bo to nie są dyski fizyczne. Dyski za MegaRAID/PERC czytane są przez `-d megaraid,N`. Kontrolery inne niż MegaRAID (HPE Smart Array/cciss, Areca, Adaptec/aacraid) są pomijane z notatką „not supported”; dysków za nimi moduł nie czyta. Na maszynach wirtualnych SMART jest pomijany.
+Zanim smartctl zostanie wywołany, moduł klasyfikuje każdy dysk `sdX` z listy skanowania na podstawie sysfs (tylko odczyt, bez dodatkowych uprawnień):
+
+- **dysk bezpośredni** (SATA, SAS, także urządzenie nieznanego typu): czytany przez smartctl;
+- **wolumin RAID** (np. `/dev/sda` na PERC, sterownik `megaraid_sas`): nie jest dyskiem fizycznym, więc smartctl go nie otwiera. Trafia do sekcji „RAID volumes skipped (not physical disks)” w `hardware_disks`;
+- **USB, wymienny lub wirtualny** (pendrive, dysk emulowany przez hypervisor): pomijany bez czytania, bo nie jest dyskiem serwera.
+
+Instalator używa tej samej klasyfikacji, więc decyduje o tym samym zestawie urządzeń. Dzięki temu na serwerze z dyskami NVMe, gdzie usługa widzi `/dev` hosta, woluminy RAID i pendrive nie powodują błędu dostępu.
+
+Dyski za MegaRAID/PERC czytane są przez `-d megaraid,N`. Kontrolery inne niż MegaRAID (HPE Smart Array/cciss, Areca, Adaptec/aacraid) są pomijane z notatką „not supported”; dysków za nimi moduł nie czyta. Na maszynach wirtualnych SMART jest pomijany.
 
 ### Ocena zdrowia dysku
 
@@ -353,7 +361,8 @@ Komunikaty dotyczące dysków:
 | `smartctl is not installed` (kontrola `disks`, `Disks (SMART): not read`) | `sudo apt install smartmontools` (lub `dnf`/`zypper`), potem `sudo systemctl restart omnibusmcp`. |
 | `SMART disabled in the configuration (hardware.smart: false)` | Zamierzone. Aby włączyć, ustaw `hardware.smart: auto`, uruchom `omnibusmcp install` i zrestartuj usługę. |
 | `no physical disks (virtual machine or no SATA/SAS/NVMe disks)` | Zamierzone na maszynach wirtualnych. Na fizycznym serwerze sprawdź, czy dyski są widoczne w systemie. |
-| `some disks could not be opened: rerun omnibusmcp install ...` | Brak dostępu do dysków (`permission denied`). Uruchom `sudo omnibusmcp install` (zapisze drop-in) i zrestartuj usługę. |
+| `some disks could not be opened: rerun omnibusmcp install ...` | Odmowa dostępu (`Operation not permitted` lub `permission denied`) do dysku bezpośredniego, któremu instalator przyznaje dostęp, np. dysk dołożony po instalacji. Uruchom `sudo omnibusmcp install` (zapisze drop-in) i zrestartuj usługę. Woluminy RAID i urządzenia USB nie są już otwierane, więc ponowna instalacja nie jest potrzebna z ich powodu. |
+| `RAID volumes skipped (not physical disks): sdX` | Zamierzone: `sdX` to wolumin kontrolera RAID (np. PERC), a nie dysk fizyczny. Dyski za kontrolerem są w tabeli `hardware_disks` (`megaraid,N`). |
 | `a MegaRAID/PERC controller is present, but the physical disks behind it were not read: ...` | Uruchom `sudo omnibusmcp install` i zrestartuj usługę. Jeśli pisze `hardware.smart_sys_admin: false`, włącz `smart_sys_admin` (CAP_SYS_ADMIN) albo zaakceptuj brak odczytu tych dysków. |
 | `NVMe health log not read: it needs CAP_SYS_ADMIN (hardware.smart_sys_admin)` | Zamierzone przy `smart_sys_admin: false` (tylko tożsamość NVMe). Aby czytać log zdrowia, ustaw `auto` i uruchom `omnibusmcp install`. |
 | `logical volumes of a ... RAID controller (...): the disks behind it are not supported` | Woluminy kontrolera innego niż MegaRAID są pomijane; dysków za nim moduł nie czyta. |
