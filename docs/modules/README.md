@@ -8,7 +8,7 @@
 | **[containers](containers.md)** | Docker: runtime, kontenery, logi, statystyki, zajętość dysku, sieci, zdarzenia | 8 narzędzi | `docker` + `/run/docker.sock` |
 | **[proxmox](proxmox.md)** | Proxmox VE: węzeł, klaster/kworum, VM i kontenery, storage, zadania, aktualizacje, backupy | 10 narzędzi | `/etc/pve` + `pvesh` |
 | **[pbs](pbs.md)** | Proxmox Backup Server: datastore'y, garbage collection, backupy, zadania, aktualizacje | 8 narzędzi | `/etc/proxmox-backup` + `proxmox-backup-debug` |
-| **[ceph](ceph.md)** | Ceph (cephadm, Proxmox VE pveceph): stan klastra, OSD, pule, PG, CephFS; demony, dyski, crashe i logi tego hosta | 9 narzędzi (7 w trybie pełnym) | `/etc/pve/ceph.conf` lub dane demonów w `/var/lib/ceph` |
+| **[ceph](ceph.md)** | Ceph (cephadm, Proxmox VE pveceph): stan klastra, OSD, pule, PG, CephFS; demony, dyski, crashe i logi tego hosta | 9 narzędzi (7 w trybie pełnym; `rgw_requests` na hostach z bramą RGW) | `/etc/pve/ceph.conf` lub dane demonów w `/var/lib/ceph` |
 | **[hardware](hardware.md)** | Sprzęt serwera: BMC przez IPMI (czujniki, rejestr zdarzeń, obudowa i zasilanie, FRU), dyski przez SMART (także za PERC), pamięć RAM z SMBIOS; tożsamość z DMI | 6 narzędzi (overview zawsze; sensors i events z BMC; disks i disk z smartctl; memory z SMBIOS) | sprzętowy BMC (`/dev/ipmi0`) albo fizyczne dyski |
 
 ## Konfiguracja modułów

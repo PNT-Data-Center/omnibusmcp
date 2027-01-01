@@ -5,8 +5,11 @@ package linux
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
+	"github.com/PNT-Data-Center/omnibusmcp/internal/executor"
+	"github.com/PNT-Data-Center/omnibusmcp/internal/redact"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/registry"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/tier"
 )
@@ -145,7 +148,7 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 					return "", err
 				}
 				lines := clamp(in.Lines, 20, 200)
-				return env.Exec.RunTail(ctx, "systemctl", "status", "--no-pager", "--full", "--lines="+itoa(lines), "--", in.Unit).Format(), nil
+				return redact.AccessLog(env.Exec.RunTail(ctx, "systemctl", "status", "--no-pager", "--full", "--lines="+itoa(lines), "--", in.Unit).Format()), nil
 			}),
 
 		registry.NewTool("linux_list_services", "List services",
@@ -175,15 +178,14 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 			}),
 
 		registry.NewTool("linux_journal", "Read the system journal",
-			"Read systemd journal entries with filters (unit, time range, priority, regex, kernel only, previous boot). "+
+			"Read systemd journal entries with filters (unit, time range, priority, regex, kernel only, previous boot): the newest matching entries, oldest first. "+
 				"Always narrow the query: prefer a unit, a since value or a priority.",
 			ro, true, func(ctx context.Context, in journalInput) (string, error) {
 				args, err := journalArgs(in)
 				if err != nil {
 					return "", err
 				}
-				// Newest entries come last: keep the tail when output is too big.
-				return env.Exec.RunTail(ctx, args[0], args[1:]...).Format(), nil
+				return redact.AccessLog(formatJournal(env.Exec.Run(ctx, args[0], args[1:]...))), nil
 			}),
 
 		registry.NewTool("linux_read_file", "Read a file",
@@ -200,9 +202,40 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 	}
 }
 
+// formatJournal renders the result of journalctl --reverse in chronological
+// order. Without --reverse, --lines together with --since returns the oldest
+// entries on older systemd (seen on 245); with it the newest come first, so
+// an output limit also drops the oldest.
+func formatJournal(r executor.Result) string {
+	if r.Stdout == "" && r.Stderr == "" && r.Err == nil && !r.TimedOut && (r.ExitCode == 0 || r.ExitCode == 1) {
+		r.ExitCode = 0 // journalctl --grep exits with 1 when nothing matches
+		return r.Format() + "[no matching entries]\n"
+	}
+	cut := r.Stdout != "" && !strings.HasSuffix(r.Stdout, "\n")
+	var entries []string
+	for _, l := range strings.Split(strings.TrimSuffix(r.Stdout, "\n"), "\n") {
+		// Further lines of a multi-line message are indented.
+		if len(entries) > 0 && (l == "" || l[0] == ' ' || l[0] == '\t') {
+			entries[len(entries)-1] += "\n" + l
+			continue
+		}
+		if strings.HasPrefix(l, "-- Boot ") {
+			l = "-- Reboot --" // names the boot before it once reversed
+		}
+		entries = append(entries, l)
+	}
+	if cut && len(entries) > 1 {
+		entries = entries[:len(entries)-1]
+	}
+	slices.Reverse(entries)
+	r.Stdout = strings.Join(entries, "\n")
+	r.KeptTail = r.Truncated
+	return r.Format()
+}
+
 func journalArgs(in journalInput) ([]string, error) {
 	lines := clamp(in.Lines, 100, maxJournalLines)
-	args := []string{"journalctl", "--no-pager", "--quiet", "--output=short-iso", "--lines=" + itoa(lines)}
+	args := []string{"journalctl", "--no-pager", "--quiet", "--output=short-iso", "--reverse", "--lines=" + itoa(lines)}
 	if in.Unit != "" {
 		if err := validUnit(in.Unit); err != nil {
 			return nil, err

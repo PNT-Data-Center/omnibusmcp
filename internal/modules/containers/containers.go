@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/PNT-Data-Center/omnibusmcp/internal/jsonx"
+	"github.com/PNT-Data-Center/omnibusmcp/internal/redact"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/registry"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/tier"
 )
@@ -135,7 +136,7 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 				}
 				if in.Grep == "" {
 					args = append(args, "--tail", strconv.Itoa(lines), "--", in.Container)
-					return limit(env.Exec.RunTail(ctx, dockerCLI, args...).Format()), nil
+					return limit(redact.AccessLog(env.Exec.RunTail(ctx, dockerCLI, args...).Format())), nil
 				}
 				if len(in.Grep) > 200 {
 					return "", fmt.Errorf("grep pattern too long (max 200 characters)")
@@ -147,9 +148,9 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 				args = append(args, "--tail", "10000", "--", in.Container)
 				r := env.Exec.RunData(ctx, maxDataBytes, dockerCLI, args...)
 				if !r.OK() {
-					return limit(r.Format()), nil // e.g. no such container, daemon down
+					return limit(redact.AccessLog(r.Format())), nil // e.g. no such container, daemon down
 				}
-				return limit(grepLogs(r.Stdout, r.Stderr, re, lines, in.Container)), nil
+				return limit(redact.AccessLog(grepLogs(r.Stdout, r.Stderr, re, lines, in.Container))), nil
 			}),
 
 		registry.NewTool("containers_stats", "Container resource usage",

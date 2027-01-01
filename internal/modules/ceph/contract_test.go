@@ -68,7 +68,12 @@ func TestContractCeph(t *testing.T) {
 				if len(rows) == 0 || rows[0].Host == "-" || om.NearFullRatio == 0 {
 					t.Errorf("OSDs not understood: %d rows, nearfull %v", len(rows), om.NearFullRatio)
 				}
-				renderOSDs(df, om, nil, perf, nil, "", "all", 500)
+				var rules []crushRule
+				recorded := strict(t, dir, "osd-crush-rule-dump.json", &rules)
+				out := renderOSDs(df, om, nil, perf, nil, rules, nil, "", "", "all", 500)
+				if recorded && strings.Contains(out, "Not checked") {
+					t.Errorf("CRUSH rules not understood:\n%s", out)
+				}
 			}
 
 			var pools []pool

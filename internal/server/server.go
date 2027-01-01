@@ -406,12 +406,32 @@ func LoadTLS(cfg *config.Config) (*tls.Config, error) {
 	return &tls.Config{Certificates: []tls.Certificate{pair}, MinVersion: tls.VersionTLS12}, nil
 }
 
+// shutdownGrace is how long running requests may finish after a stop.
+var shutdownGrace = 5 * time.Second
+
+// endListeners cancels GET requests once ctx is done. An MCP client keeps a
+// GET open for server messages as long as it is connected, so a graceful
+// shutdown would wait for it in vain. Tool calls are POST requests and may
+// finish.
+func endListeners(ctx context.Context, h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			rctx, cancel := context.WithCancel(r.Context())
+			defer cancel()
+			defer context.AfterFunc(ctx, cancel)()
+			r = r.WithContext(rctx)
+		}
+		h.ServeHTTP(w, r)
+	})
+}
+
 // Serve runs the HTTP server until ctx is cancelled; tlsConf nil means
-// plain HTTP.
+// plain HTTP. Requests still running after shutdownGrace are cut off, which
+// is not an error.
 func Serve(ctx context.Context, cfg *config.Config, tlsConf *tls.Config, h http.Handler) error {
 	srv := &http.Server{
 		Addr:              cfg.Listen,
-		Handler:           h,
+		Handler:           endListeners(ctx, h),
 		TLSConfig:         tlsConf,
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
@@ -432,9 +452,11 @@ func Serve(ctx context.Context, cfg *config.Config, tlsConf *tls.Config, h http.
 	case err := <-errc:
 		return err
 	case <-ctx.Done():
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), shutdownGrace)
 		defer cancel()
-		if err := srv.Shutdown(shutdownCtx); err != nil {
+		if err := srv.Shutdown(shutdownCtx); errors.Is(err, context.DeadlineExceeded) {
+			srv.Close()
+		} else if err != nil {
 			return err
 		}
 		if err := <-errc; !errors.Is(err, http.ErrServerClosed) {

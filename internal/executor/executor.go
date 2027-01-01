@@ -95,7 +95,51 @@ func (e *Executor) RunDataTimeout(ctx context.Context, timeout time.Duration, ma
 	return e.run(ctx, timeout, false, maxBytes, name, args...)
 }
 
+// StreamResult is the outcome of RunStream. OK reports only a command that
+// ran to its end; Stopped and Limited tell why it was ended early.
+type StreamResult struct {
+	Result
+	Stopped bool // the callback asked to stop
+	Limited bool // more than maxBytes of output
+}
+
+// maxStreamLine bounds one line passed to a RunStream callback; the rest of
+// a longer line is dropped.
+const maxStreamLine = 64 << 10
+
+// RunStream runs a command whose output is too large to keep and passes it
+// to fn line by line, without the newline. The line is valid only during the
+// call. The command is killed when fn returns false, after maxBytes of
+// output, or at the timeout; a line cut by the kill is not passed.
+func (e *Executor) RunStream(ctx context.Context, timeout time.Duration, maxBytes int64, fn func(line []byte) bool, name string, args ...string) StreamResult {
+	w := &lineWriter{fn: fn, max: maxBytes}
+	res := e.start(ctx, timeout, func(cancel func()) (outputBuffer, outputBuffer) {
+		w.cancel = cancel
+		return w, &limitedBuffer{max: max(e.MaxOutput/4, 1024)}
+	}, name, args...)
+	if res.OK() {
+		w.flush()
+	}
+	return StreamResult{Result: res, Stopped: w.stopped, Limited: w.limited}
+}
+
 func (e *Executor) run(ctx context.Context, timeout time.Duration, keepTail bool, maxOut int, name string, args ...string) Result {
+	res := e.start(ctx, timeout, func(func()) (outputBuffer, outputBuffer) {
+		maxErr := max(e.MaxOutput/4, 1024)
+		if keepTail {
+			// Logs: both streams keep their newest lines (docker logs writes
+			// the container's stderr to stderr).
+			return &tailBuffer{max: maxOut}, &tailBuffer{max: maxErr}
+		}
+		return &limitedBuffer{max: maxOut}, &limitedBuffer{max: maxErr}
+	}, name, args...)
+	res.KeptTail = keepTail && res.Truncated
+	return res
+}
+
+// start runs the command with the output buffers made by buffers, which
+// receives a function that kills the command.
+func (e *Executor) start(ctx context.Context, timeout time.Duration, buffers func(cancel func()) (stdout, stderr outputBuffer), name string, args ...string) Result {
 	res := Result{Argv: append([]string{name}, args...), Timeout: timeout, ExitCode: -1}
 
 	path, err := lookPath(name)
@@ -135,14 +179,7 @@ func (e *Executor) run(ctx context.Context, timeout time.Duration, keepTail bool
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) }
 	cmd.WaitDelay = 2 * time.Second
 
-	var stdout outputBuffer = &limitedBuffer{max: maxOut}
-	var stderr outputBuffer = &limitedBuffer{max: max(e.MaxOutput/4, 1024)}
-	if keepTail {
-		// Logs: both streams keep their newest lines (docker logs writes
-		// the container's stderr to stderr).
-		stdout = &tailBuffer{max: maxOut}
-		stderr = &tailBuffer{max: max(e.MaxOutput/4, 1024)}
-	}
+	stdout, stderr := buffers(cancel)
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 
 	start := time.Now()
@@ -150,7 +187,6 @@ func (e *Executor) run(ctx context.Context, timeout time.Duration, keepTail bool
 	res.Duration = time.Since(start)
 	res.Stdout, res.Stderr = stdout.String(), stderr.String()
 	res.Truncated = stdout.Truncated() || stderr.Truncated()
-	res.KeptTail = keepTail && (stdout.Truncated() || stderr.Truncated())
 
 	var exitErr *exec.ExitError
 	switch {
@@ -310,3 +346,48 @@ func (t *tailBuffer) String() string {
 }
 
 func (t *tailBuffer) Truncated() bool { return t.truncated || len(t.buf) > t.max }
+
+// lineWriter splits output into lines for RunStream and keeps none of it.
+type lineWriter struct {
+	fn               func([]byte) bool
+	cancel           func()
+	max, n           int64
+	line             []byte
+	stopped, limited bool
+}
+
+func (w *lineWriter) Write(p []byte) (int, error) {
+	n := len(p)
+	for len(p) > 0 && !w.stopped && !w.limited {
+		i := bytes.IndexByte(p, '\n')
+		part := p
+		if i >= 0 {
+			part = p[:i]
+		}
+		if w.n += int64(len(part)) + 1; w.n > w.max {
+			w.limited = true
+			w.cancel()
+			break
+		}
+		if room := maxStreamLine - len(w.line); room > 0 {
+			w.line = append(w.line, part[:min(room, len(part))]...)
+		}
+		if i < 0 {
+			break
+		}
+		p = p[i+1:]
+		w.flush()
+	}
+	return n, nil // the rest is discarded, so the child never blocks
+}
+
+func (w *lineWriter) flush() {
+	if len(w.line) > 0 && !w.fn(w.line) {
+		w.stopped = true
+		w.cancel()
+	}
+	w.line = w.line[:0]
+}
+
+func (w *lineWriter) String() string  { return "" }
+func (w *lineWriter) Truncated() bool { return w.limited }

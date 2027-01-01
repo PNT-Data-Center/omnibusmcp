@@ -50,6 +50,26 @@ Każde polecenie działa w osobnym procesie, a procesy potomne i wątki oczekuj�
 
 `linux_scheduled_jobs` pokazuje dla crontabów użytkowników (`/var/spool/cron/crontabs` na Debianie/Ubuntu, `/var/spool/cron` na RHEL/AlmaLinux) **tylko właściciela i liczbę wpisów, nigdy treść** — polecenia w crontabach mogą zawierać hasła i tokeny. Błędne polecenie w crontabie użytkownika administrator sprawdza ręcznie: `crontab -u <użytkownik> -l`. Tabele crona systemowego (`/etc/crontab`, `/etc/cron.d/`) są pokazywane w całości, bo i tak są czytelne przez `linux_read_file`.
 
+## Maskowanie adresów S3 w logach
+
+Podpisane adresy S3 (presigned URL i parametry `Authorization`) są credentials: ktoś, kto je zobaczy, może wykonać żądanie przed wygaśnięciem podpisu. Dlatego przed zwróceniem wyniku maskowane są:
+
+- **`ceph_logs`** (źródła `rgw.*` i `client.rgw.*`): wszystko po `?` w liniach logu bramy, w pozostałych źródłach parametry podpisu;
+- **`linux_journal`** i **`linux_service_status`**: query w liniach logu bramy (`beast:`) i parametry podpisu w pozostałych liniach;
+- **`containers_logs`**: tak samo jak `linux_journal`, bo log bramy RGW trafia też do `docker logs`, gdy brama działa w kontenerze. Filtr `grep` dopasowuje oryginalną linię, a maskowany jest wynik.
+
+Parametry podpisu (`X-Amz-Credential`, `X-Amz-Signature`, `X-Amz-Security-Token`, `AWSAccessKeyId`, `Signature`, `Credential`, także zakodowane jako `%3D`) są zamieniane na `***`. Wcześniej te narzędzia zwracały adresy bez zmian.
+
+**Poza maskowaniem zostaje** `linux_read_file` (zwraca treść pliku bez zmian). Nie maskuje ono podpisanych adresów S3, więc nie wolno na nim polegać przy szukaniu takich danych.
+
+### Statystyki żądań S3 (`rgw_requests`)
+
+Narzędzie liczy żądania z logu dostępu bramy RGW. Domyślnie nie zwraca nazw obiektów, query adresu, User-Agent ani adresów klientów. Zwraca identyfikatory kont, nazwy bucketów, liczby, kody odpowiedzi i czasy.
+
+Nazwy najczęściej żądanych obiektów (20 pozycji) wymagają jawnego `objects: true` przy `user` lub `bucket`. Nazwy są danymi klientów i tekstem z zewnątrz trafiającym do LLM, dlatego można je wyłączyć na hoście: `ceph.rgw_object_names: false` w `config.yaml`. Wyłączenie nie ukrywa nazw w surowych logach (`ceph_logs`, `linux_journal`, `containers_logs`), które zwracają ścieżki tak, jak zapisała je brama.
+
+Jedno ograniczenie: przy adresowaniu `bucket.host` log nie zawiera nazwy bucketu, więc pierwszy element ścieżki (fragment klucza obiektu) może pojawić się jako nazwa bucketu. Szczegóły w [dokumentacji modułu ceph](modules/ceph.md#statystyki-żądań-s3-rgw_requests).
+
 ## Hardening Tier 1
 
 Usługa działa jako root (świadoma decyzja); kompensacja poprzez zaostrzony hardening systemd:
@@ -108,7 +128,7 @@ Moduł wywołuje przez `ipmitool` i `smartctl` tylko stałe polecenia odczytu (s
 - **Audyt**: Każde wywołanie logowane w `/var/log/omnibusmcp/audit.log` (patrz sekcja „Audyt" wyżej). Middleware MCP rejestruje także żądania **odrzucone** (nieznane narzędzia, błędy schematu).
 
 - **Sekrety**:
-  - Akceptujemy ryzyko, że odczyt konfiguracji/logów/docker inspect może zwrócić sekrety.
+  - Akceptujemy ryzyko, że odczyt konfiguracji/logów/docker inspect może zwrócić sekrety. Podpisane adresy S3 w logach są maskowane w wymienionych wyżej narzędziach, ale nie w `linux_read_file`.
   - **Odmowa dostępu do magazynów sekretów i kluczy prywatnych**: `linux_read_file` i `linux_list_dir` odbijają:
     - **Katalogi** `/etc/pve/priv/` (Proxmox: authkey.key, CA key, shadow.cfg, tfa.cfg, token.cfg), `/etc/ssl/private/`, `/etc/wireguard/`, `/etc/ipsec.d/private/`, `/etc/letsencrypt/{archive,keys}`, `/etc/NetworkManager/system-connections/`
     - **Dokładne ścieżki**: `/etc/shadow`, `/etc/gshadow`, `/etc/corosync/authkey`, `/etc/ipsec.secrets`

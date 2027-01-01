@@ -351,6 +351,17 @@ func TestToolsDependOnClusterView(t *testing.T) {
 	if tools := local.Tools(env); len(tools) != 2 || tools[0].Name != "ceph_local" || tools[1].Name != "ceph_logs" {
 		t.Fatalf("local view tools: %+v", tools)
 	}
+	fakeHost(t)
+	write(t, filepath.Join(varLibCeph, testFSID, "rgw.a.host1.xyz", "config"), "")
+	if !installed() {
+		t.Fatal("gateway-only host not detected")
+	}
+	gw := &Module{}
+	gw.once.Do(func() {})
+	gw.s = site{Variant: VariantCephadm, FSID: testFSID, LocalReason: "no key"}
+	if tools := gw.Tools(env); len(tools) != 3 || tools[2].Name != "rgw_requests" {
+		t.Fatalf("gateway host tools: %+v", tools)
+	}
 	full := &Module{}
 	full.once.Do(func() {})
 	full.s = site{Cluster: true}

@@ -9,6 +9,7 @@
     "mon-dump.json",
     "orch-ps.json",
     "osd-blocked-by.json",
+    "osd-crush-rule-dump.json",
     "osd-df-tree.json",
     "osd-dump.json",
     "osd-perf.json",

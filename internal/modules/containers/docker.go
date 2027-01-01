@@ -22,7 +22,7 @@ const maxDataBytes = 8 << 20
 // dockerCLI is the runtime binary. Only Docker is supported for now: Podman
 // uses different JSON field names and, being daemonless, needs write access
 // to its storage, which the service sandbox forbids.
-const dockerCLI = "docker"
+var dockerCLI = "docker" // replaced in tests
 
 var (
 	// containerRe accepts container names and (short or full) IDs.

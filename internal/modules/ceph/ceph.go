@@ -75,6 +75,14 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 				return limit(out), err
 			}),
 	}
+	if len(rgwDaemons(m.site(env))) > 0 {
+		tools = append(tools, registry.NewTool("rgw_requests", "S3 requests on this host",
+			"Statistics of S3 requests handled by the Ceph Object Gateway (RGW) daemons of this host, from their access log: requests per time interval, method and status code, bytes, first and last time of every 4xx/5xx code, last accepted and last rejected PUT, most active accounts and buckets. Use it to see whether and since when writes of an account are rejected. Other gateway hosts log their own requests: ask each of them. A result marked INCOMPLETE does not prove the absence of errors. The log does not say why a request was rejected (403 may be a quota or missing permissions). Filters: user, bucket, method, status (403, 4xx); since, until (window of at most 2 h), interval. Object names are listed only with objects=true and a user or bucket filter. Times are UTC.",
+			ro, true, func(ctx context.Context, in rgwRequestsInput) (string, error) {
+				out, err := m.rgwRequestsTool(ctx, env, in)
+				return limit(out), err
+			}))
+	}
 	if !m.site(env).Cluster {
 		return tools
 	}
@@ -86,7 +94,7 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 				return limit(out), err
 			}),
 		registry.NewTool("ceph_osds", "Ceph OSDs",
-			"OSD summary (up/in, average usage, spread), the cluster's own fullness thresholds and unusual OSD flags (noout, norebalance...), usage per host, then OSDs with problems: down, out, nearfull/backfillfull/full by the cluster thresholds; and the OSDs with the highest latency. Filters: host, state (problems, all, down, out, nearfull), limit.",
+			"OSD summary (up/in, average usage, spread), the cluster's own fullness thresholds and unusual OSD flags (noout, norebalance...), usage per device class (ssd, hdd...) and per host and class, an estimate of each class after the loss of its worst host (usage, space left below nearfull, fullest OSD, whether pools can be rebuilt), then OSDs with problems: down, out, nearfull/backfillfull/full by the cluster thresholds; and the OSDs with the highest latency. Filters: class, host, state (problems, all, down, out, nearfull), limit.",
 			ro, true, func(ctx context.Context, in osdsInput) (string, error) {
 				out, err := m.osdsTool(ctx, env, in)
 				return limit(out), err

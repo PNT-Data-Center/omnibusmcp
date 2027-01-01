@@ -121,3 +121,38 @@ func TestBusyWhenNoSlot(t *testing.T) {
 		t.Fatalf("expected ErrBusy, got %+v", r)
 	}
 }
+
+func TestRunStream(t *testing.T) {
+	e := New(5*time.Second, 1024)
+	ctx := context.Background()
+	n, last := 0, ""
+	all := func(l []byte) bool { n++; last = string(l); return true }
+
+	// Far more output than MaxOutput, and a last line without a newline.
+	if r := e.RunStream(ctx, 5*time.Second, 1<<20, all, "seq", "1", "50000"); !r.OK() || r.Limited || r.Stopped || n != 50000 || last != "50000" {
+		t.Fatalf("n=%d last=%q %+v", n, last, r)
+	}
+	n = 0
+	if r := e.RunStream(ctx, 5*time.Second, 1<<20, all, "printf", "a\\nb"); !r.OK() || n != 2 || last != "b" {
+		t.Fatalf("n=%d last=%q %+v", n, last, r)
+	}
+	// Stopped by the callback and by the size limit: killed, and said so.
+	n = 0
+	if r := e.RunStream(ctx, 5*time.Second, 1<<20, func([]byte) bool { n++; return n < 3 }, "yes"); !r.Stopped || r.OK() || n != 3 {
+		t.Fatalf("n=%d %+v", n, r)
+	}
+	n = 0
+	if r := e.RunStream(ctx, 5*time.Second, 1000, all, "yes"); !r.Limited || r.OK() || n != 500 {
+		t.Fatalf("n=%d %+v", n, r)
+	}
+	start := time.Now()
+	if r := e.RunStream(ctx, 200*time.Millisecond, 1000, all, "sleep", "30"); !r.TimedOut || time.Since(start) > 5*time.Second {
+		t.Fatalf("%+v", r)
+	}
+	// Overlong lines are cut, and the next line is intact.
+	var lens []int
+	e.RunStream(ctx, 5*time.Second, 1<<20, func(l []byte) bool { lens = append(lens, len(l)); return true }, "printf", "%0100000d\\nxy\\n", "1")
+	if len(lens) != 2 || lens[0] != maxStreamLine || lens[1] != 2 {
+		t.Fatalf("line lengths %v", lens)
+	}
+}

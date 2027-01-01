@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/PNT-Data-Center/omnibusmcp/internal/redact"
 	"github.com/PNT-Data-Center/omnibusmcp/internal/registry"
 )
 
@@ -57,7 +58,7 @@ func (m *Module) logsTool(ctx context.Context, env *registry.Env, in logsInput) 
 		if err != nil {
 			return "", err
 		}
-		return renderLog(f, text, keep, lines), nil
+		return renderLog(f, text, keep, lines, src), nil
 	}
 	// cephadm logs to journald, per daemon unit; the cluster and audit
 	// channels go through the monitor's log.
@@ -76,9 +77,9 @@ func (m *Module) logsTool(ctx context.Context, env *registry.Env, in logsInput) 
 	}
 	r := env.Exec.RunTail(ctx, "journalctl", "--no-pager", "--quiet", "--output=short-iso", "--unit="+unit, "--lines="+strconv.Itoa(min(want, 50000)))
 	if !r.OK() {
-		return "", fmt.Errorf("journalctl: %s", strings.TrimSpace(r.Format()))
+		return "", fmt.Errorf("journalctl: %s", redact.AccessLog(strings.TrimSpace(r.Format())))
 	}
-	out := renderLog("journal of "+unit, r.Stdout, keep, lines)
+	out := renderLog("journal of "+unit, r.Stdout, keep, lines, src)
 	if channel == "cluster" && !strings.Contains(r.Stdout, "log_channel(cluster)") {
 		out += "\nThe monitor's journal holds no cluster log entries: cephadm does not send the cluster log there by default. " +
 			"To keep it in /var/log/ceph/" + s.FSID + "/ceph.log on the monitor hosts (read by this tool automatically): " +
@@ -231,7 +232,12 @@ func tailFile(path string, n int64) (string, error) {
 	return text, nil
 }
 
-func renderLog(source, text string, keep func(string) bool, lines int) string {
+func renderLog(source, text string, keep func(string) bool, lines int, src string) string {
+	// Gateway lines hold request URLs, whose query may be a credential.
+	mask := func(l string) string { return maskSecrets(redact.SignedParams(l)) }
+	if strings.HasPrefix(src, "rgw.") || strings.HasPrefix(src, "client.rgw.") {
+		mask = func(l string) string { return maskSecrets(redact.Query(l)) }
+	}
 	var out []string
 	for _, l := range strings.Split(text, "\n") {
 		if l != "" && keep(l) {
@@ -249,7 +255,7 @@ func renderLog(source, text string, keep func(string) bool, lines int) string {
 	}
 	b.WriteString("\n")
 	for _, l := range out {
-		b.WriteString(maskSecrets(l))
+		b.WriteString(mask(l))
 		b.WriteByte('\n')
 	}
 	return b.String()

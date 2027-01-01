@@ -1,0 +1,62 @@
+[
+  {
+    "rule_id": 0,
+    "rule_name": "replicated_rule",
+    "steps": [
+      {
+        "item": -1,
+        "item_name": "default",
+        "op": "take"
+      },
+      {
+        "num": 0,
+        "op": "chooseleaf_firstn",
+        "type": "host"
+      },
+      {
+        "op": "emit"
+      }
+    ],
+    "type": 1
+  },
+  {
+    "rule_id": 1,
+    "rule_name": "replicated_ssd",
+    "steps": [
+      {
+        "item": -12,
+        "item_name": "default~ssd",
+        "op": "take"
+      },
+      {
+        "num": 0,
+        "op": "chooseleaf_firstn",
+        "type": "host"
+      },
+      {
+        "op": "emit"
+      }
+    ],
+    "type": 1
+  },
+  {
+    "rule_id": 2,
+    "rule_name": "replicated_hdd",
+    "steps": [
+      {
+        "item": -20,
+        "item_name": "default~hdd",
+        "op": "take"
+      },
+      {
+        "num": 0,
+        "op": "chooseleaf_firstn",
+        "type": "host"
+      },
+      {
+        "op": "emit"
+      }
+    ],
+    "type": 1
+  }
+]

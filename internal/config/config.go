@@ -89,6 +89,10 @@ type Ceph struct {
 	// Cluster is "auto" (query the cluster when a key is available) or
 	// "false" (only this host's view: daemons, crashes, logs).
 	Cluster string `yaml:"cluster"`
+	// RGWObjectNames lets rgw_requests list object names when asked to.
+	// They are data of S3 clients; false keeps them out of this tool (raw
+	// log tools still show them).
+	RGWObjectNames bool `yaml:"rgw_object_names"`
 }
 
 // Ceph.Cluster values.
@@ -133,7 +137,7 @@ func Default() *Config {
 			HealthTimeout:  30 * time.Second,
 			MaxOutputBytes: 64 * 1024,
 		},
-		Ceph:     Ceph{Cluster: CephClusterAuto},
+		Ceph:     Ceph{Cluster: CephClusterAuto, RGWObjectNames: true},
 		Hardware: Hardware{IPMI: HardwareAuto, SMART: HardwareAuto, SMARTSysAdmin: HardwareAuto},
 	}
 }

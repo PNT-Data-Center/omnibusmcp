@@ -83,7 +83,7 @@ func withinFSTimeout(f func()) bool {
 // hasDaemonData finds daemon directories of a native (osd/ceph-0,
 // mon/ceph-host) or cephadm (<fsid>/osd.0) installation.
 func hasDaemonData() bool {
-	for _, pat := range []string{"osd/ceph-*", "mon/ceph-*", "mgr/ceph-*", "mds/ceph-*", "*/osd.*", "*/mon.*", "*/mgr.*", "*/mds.*", "*/crash.*"} {
+	for _, pat := range []string{"osd/ceph-*", "mon/ceph-*", "mgr/ceph-*", "mds/ceph-*", "*/osd.*", "*/mon.*", "*/mgr.*", "*/mds.*", "*/rgw.*", "*/crash.*"} {
 		if m, _ := filepath.Glob(filepath.Join(varLibCeph, pat)); len(m) > 0 {
 			return true
 		}
@@ -198,4 +198,20 @@ func confFSID(path string) string {
 func exists(p string) bool {
 	_, err := os.Stat(p)
 	return err == nil
+}
+
+// rgwDaemons lists the cephadm object gateway daemons of this host
+// ("rgw.<id>"), whose access log is in the journal.
+func rgwDaemons(s site) []string {
+	if s.Variant != VariantCephadm || s.FSID == "" {
+		return nil
+	}
+	dirs, _ := filepath.Glob(filepath.Join(varLibCeph, s.FSID, "rgw.*"))
+	var out []string
+	for _, d := range dirs {
+		if name := filepath.Base(d); nameArgRe.MatchString(name) {
+			out = append(out, name)
+		}
+	}
+	return out
 }

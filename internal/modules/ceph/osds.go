@@ -69,6 +69,7 @@ type osdPerf struct {
 
 type osdsInput struct {
 	Host  string `json:"host,omitempty" jsonschema:"only OSDs of this CRUSH host"`
+	Class string `json:"class,omitempty" jsonschema:"only this device class, e.g. ssd, hdd, nvme"`
 	State string `json:"state,omitempty" jsonschema:"problems (default: down, out or nearly full), all, down, out, nearfull"`
 	Limit int    `json:"limit,omitempty" jsonschema:"maximum number of OSDs listed (default 50, max 500)"`
 }
@@ -85,6 +86,7 @@ type osdRow struct {
 	Var      float64
 	PGs      int
 	SizeKB   int64
+	UsedKB   int64
 	Problems []string
 }
 
@@ -100,18 +102,24 @@ func (m *Module) osdsTool(ctx context.Context, env *registry.Env, in osdsInput) 
 	if in.Host != "" && !nameArgRe.MatchString(in.Host) {
 		return "", fmt.Errorf("invalid host %q", in.Host)
 	}
+	if in.Class != "" && !nameArgRe.MatchString(in.Class) {
+		return "", fmt.Errorf("invalid class %q", in.Class)
+	}
 	s := m.site(env)
 	var (
 		df                  osdDF
 		om                  osdMap
 		perf                osdPerf
+		rules               []crushRule
 		dfErr, omErr, pfErr error
+		rulesErr            error
 		wg                  sync.WaitGroup
 	)
 	run := func(f func()) { wg.Add(1); go func() { defer wg.Done(); f() }() }
 	run(func() { dfErr = query(ctx, env, s, &df, "osd", "df", "tree") })
 	run(func() { omErr = query(ctx, env, s, &om, "osd", "dump") })
 	run(func() { pfErr = query(ctx, env, s, &perf, "osd", "perf") })
+	run(func() { rulesErr = query(ctx, env, s, &rules, "osd", "crush", "rule", "dump") })
 	wg.Wait()
 	if dfErr != nil {
 		return "", dfErr
@@ -119,7 +127,18 @@ func (m *Module) osdsTool(ctx context.Context, env *registry.Env, in osdsInput) 
 	if omErr != nil {
 		om = osdMap{NearFullRatio: 0.85, BackfillFullRatio: 0.90, FullRatio: 0.95}
 	}
-	return renderOSDs(df, om, omErr, perf, pfErr, in.Host, state, clampLimit(in.Limit, 50, 500)), nil
+	if in.Class != "" {
+		known := map[string]bool{}
+		for _, n := range df.Nodes {
+			if n.Type == "osd" {
+				known[n.DeviceClass] = true
+			}
+		}
+		if !known[in.Class] {
+			return "", fmt.Errorf("no OSDs of class %q (classes: %s)", in.Class, strings.Join(sortedKeys(known), ", "))
+		}
+	}
+	return renderOSDs(df, om, omErr, perf, pfErr, rules, rulesErr, in.Host, in.Class, state, clampLimit(in.Limit, 50, 500)), nil
 }
 
 // osdRows joins OSDs with their CRUSH host and rates them against the
@@ -139,7 +158,7 @@ func osdRows(df osdDF, om osdMap) []osdRow {
 			continue
 		}
 		r := osdRow{ID: n.ID, Name: n.Name, Host: firstNonEmpty(host[n.ID], "-"), Class: n.DeviceClass, Status: n.Status,
-			Reweight: n.Reweight, Util: n.Util, Var: n.Var, PGs: n.PGs, SizeKB: n.KB}
+			Reweight: n.Reweight, Util: n.Util, Var: n.Var, PGs: n.PGs, SizeKB: n.KB, UsedKB: n.KBUsed}
 		if r.Status != "up" {
 			r.Problems = append(r.Problems, "DOWN")
 		}
@@ -182,7 +201,7 @@ func (r osdRow) matches(state string) bool {
 	return len(r.Problems) > 0
 }
 
-func renderOSDs(df osdDF, om osdMap, omErr error, perf osdPerf, pfErr error, hostFilter, state string, limit int) string {
+func renderOSDs(df osdDF, om osdMap, omErr error, perf osdPerf, pfErr error, rules []crushRule, rulesErr error, hostFilter, classFilter, state string, limit int) string {
 	rows := osdRows(df, om)
 	var b strings.Builder
 	up, in := 0, 0
@@ -195,7 +214,7 @@ func renderOSDs(df osdDF, om osdMap, omErr error, perf osdPerf, pfErr error, hos
 		}
 	}
 	sm := df.Summary
-	fmt.Fprintf(&b, "OSDs: %d, %d up, %d in; usage %.1f%% average (variance %.2f-%.2f, std dev %.1f)\n",
+	fmt.Fprintf(&b, "OSDs: %d, %d up, %d in; usage %.1f%% average over all classes (variance %.2f-%.2f, std dev %.1f)\n",
 		len(rows), up, in, sm.AverageUtil, sm.MinVar, sm.MaxVar, sm.StdDeviation)
 	if omErr != nil {
 		fmt.Fprintf(&b, "Thresholds: unknown (osd dump failed: %v); assuming nearfull 85%%, backfillfull 90%%, full 95%%\n", omErr)
@@ -213,41 +232,11 @@ func renderOSDs(df osdDF, om osdMap, omErr error, perf osdPerf, pfErr error, hos
 		}
 	}
 
-	// Per host: count, down, usage.
-	type hostSum struct {
-		n, down  int
-		kb, used int64
-	}
-	hosts := map[string]*hostSum{}
-	for _, r := range rows {
-		h := hosts[r.Host]
-		if h == nil {
-			h = &hostSum{}
-			hosts[r.Host] = h
-		}
-		h.n++
-		if r.Status != "up" {
-			h.down++
-		}
-		h.kb += r.SizeKB
-		h.used += int64(float64(r.SizeKB) * r.Util / 100)
-	}
-	b.WriteString("\nHosts:\n")
-	tw := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(tw, "  HOST\tOSDS\tDOWN\tSIZE\tUSE%")
-	for _, name := range sortedKeys(hosts) {
-		h := hosts[name]
-		pct := 0.0
-		if h.kb > 0 {
-			pct = 100 * float64(h.used) / float64(h.kb)
-		}
-		fmt.Fprintf(tw, "  %s\t%d\t%d\t%s\t%.1f\n", name, h.n, h.down, bytesHuman(h.kb*1024), pct)
-	}
-	tw.Flush()
+	renderClasses(&b, rows, om, omErr, rules, rulesErr, classFilter)
 
 	var shown []osdRow
 	for _, r := range rows {
-		if (hostFilter == "" || r.Host == hostFilter) && r.matches(state) {
+		if (hostFilter == "" || r.Host == hostFilter) && (classFilter == "" || r.Class == classFilter) && r.matches(state) {
 			shown = append(shown, r)
 		}
 	}
@@ -255,9 +244,12 @@ func renderOSDs(df osdDF, om osdMap, omErr error, perf osdPerf, pfErr error, hos
 	if hostFilter != "" {
 		title += " on " + hostFilter
 	}
+	if classFilter != "" {
+		title += ", class " + classFilter
+	}
 	fmt.Fprintf(&b, "\n%s: %d\n", title, len(shown))
 	if len(shown) > 0 {
-		tw = tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
+		tw := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
 		fmt.Fprintln(tw, "  OSD\tHOST\tCLASS\tSTATUS\tREWEIGHT\tSIZE\tUSE%\tVAR\tPGS\tPROBLEMS")
 		for i, r := range shown {
 			if i == limit {

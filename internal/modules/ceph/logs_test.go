@@ -128,7 +128,7 @@ func TestTailFileAndRender(t *testing.T) {
 	if err != nil || strings.Contains(text, "second") || !strings.Contains(text, "third") {
 		t.Fatalf("%q %v", text, err)
 	}
-	out := renderLog("f", "a [WRN] 1\nb [WRN] 2\nc [WRN] 3\n", lineFilter("cluster", "warn", ""), 2)
+	out := renderLog("f", "a [WRN] 1\nb [WRN] 2\nc [WRN] 3\n", lineFilter("cluster", "warn", ""), 2, "cluster")
 	if !strings.Contains(out, "3 matching lines, last 2 shown") || strings.Contains(out, "a [WRN]") {
 		t.Errorf("%s", out)
 	}
