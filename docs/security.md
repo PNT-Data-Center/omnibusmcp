@@ -70,6 +70,17 @@ Nazwy najczęściej żądanych obiektów (20 pozycji) wymagają jawnego `objects
 
 Jedno ograniczenie: przy adresowaniu `bucket.host` log nie zawiera nazwy bucketu, więc pierwszy element ścieżki (fragment klucza obiektu) może pojawić się jako nazwa bucketu. Szczegóły w [dokumentacji modułu ceph](modules/ceph.md#statystyki-żądań-s3-rgw_requests).
 
+## Klucz administratora (narzędzia RGW)
+
+Narzędzia `rgw_buckets`, `rgw_placement` i `rgw_lifecycle` używają `radosgw-admin` z kluczem administratora, bo `radosgw-admin` nie działa z kluczem tylko do odczytu. To najmocniejsze uprawnienie, jakie używa moduł, dlatego:
+
+- **Domyślnie wyłączone**: `ceph.rgw_admin: false`. Włącza się je jawnie, na jednym hoście z kluczem administratora.
+- **Zamknięta lista poleceń**: tylko `zone get`, `zonegroup get`, `bucket stats`, `lc list`, `lc get` i `gc list --include-all`, bez powłoki. Żadne z nich nie zmienia konfiguracji ani kolejki GC. Sam `radosgw-admin` przy starcie zapisuje jednak obiekty inicjalizacyjne w puli `default.rgw.control`.
+- **Brak wpływu klienta na polecenie**: tekst od klienta MCP nie trafia do argumentów; nazwa bucketu dla `lc get` pochodzi z wyniku `lc list`.
+- **Ograniczenia wykonania**: jedno wywołanie naraz, wynik w pamięci podręcznej 60 s.
+- **Sekrety**: pola `system_key` (zone) i dane dostępowe warstw chmurowych (`tier_targets` zonegroup) nie są dekodowane ani zapamiętywane. Surowa odpowiedź nie trafia do błędów ani logów.
+- **Ryzyko**: Ceph nie odróżni odczytu od zapisu dla tego klucza; granicę tworzy kod. Usługa działa jako root, więc klucz jest dla niej czytelny, a przejęcie procesu daje dostęp administratora do klastra. Klucza administratora nie kopiuj na inne hosty.
+
 ## Hardening Tier 1
 
 Usługa działa jako root (świadoma decyzja); kompensacja poprzez zaostrzony hardening systemd:

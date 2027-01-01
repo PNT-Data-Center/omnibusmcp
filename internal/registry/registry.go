@@ -41,6 +41,13 @@ type Versioned interface {
 	Version(ctx context.Context, env *Env) compat.Result
 }
 
+// Hinter is implemented by modules that can do more on this host after a
+// step only an administrator can take (e.g. creating a key). The lines are
+// shown by "omnibusmcp install" and "omnibusmcp detect".
+type Hinter interface {
+	Hints(env *Env) []string
+}
+
 // VersionCheck turns a compatibility verdict into an informational health
 // check: untested versions are annotated, never raised above OK.
 func VersionCheck(r compat.Result) Check {

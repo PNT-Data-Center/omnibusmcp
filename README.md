@@ -2,7 +2,7 @@
 
 Dedykowany serwer Model Context Protocol (MCP) dla hostów Linux, umożliwiający agentom LLM szybką diagnozę bieżącego stanu serwera i kluczowych usług infrastrukturalnych.
 
-**Status**: Wersja 0.9.0 — etapy 2–5 ukończone, moduły linux, containers (Docker), proxmox, pbs, ceph, hardware (IPMI, SMART i pamięć RAM) (Tier 1). Wykonanie: Go 1.25+, go-sdk v1.8.0, 54 narzędzia (53 w modułach + health\_summary), audyt, tiery, executor (RunData, limit równoczesnych), serwer HTTP/Bearer, install/uninstall/status/upgrade, TLS, hardening systemd, kolory CLI, zgodność wersji. Testowane na Debian 13, Proxmox VE 9.2, Proxmox Backup Server 4.0 i Ceph 18.2 / 20.2.
+**Status**: Wersja 0.10.0 — etapy 2–5 ukończone, moduły linux, containers (Docker), proxmox, pbs, ceph, hardware (IPMI, SMART i pamięć RAM) (Tier 1). Wykonanie: Go 1.25+, go-sdk v1.8.0, 57 narzędzi (56 w modułach + health\_summary), audyt, tiery, executor (RunData, limit równoczesnych), serwer HTTP/Bearer, install/uninstall/status/upgrade, TLS, hardening systemd, kolory CLI, zgodność wersji. Testowane na Debian 13, Proxmox VE 9.2, Proxmox Backup Server 4.0 i Ceph 18.2 / 20.2.
 
 ## Funkcjonalności
 
@@ -43,6 +43,7 @@ flowchart TB
         pvesh["pvesh (lokalne API PVE)"]
         pbsapi["proxmox-backup-debug api"]
         cephcli["ceph (klucz tylko do odczytu)"]
+        rgwadm["radosgw-admin (klucz administratora, tylko po ceph.rgw_admin)"]
         ipmi["ipmitool (/dev/ipmi0, odczyt)"]
         smart["smartctl (dyski, MegaRAID/PERC, odczyt)"]
     end
@@ -54,7 +55,7 @@ flowchart TB
     health --> mods
     mods --> exec
     mods --> files
-    exec --> sys & docker & pvesh & pbsapi & cephcli & ipmi & smart
+    exec --> sys & docker & pvesh & pbsapi & cephcli & rgwadm & ipmi & smart
     files --> sys
 ```
 
@@ -69,11 +70,11 @@ Domyślny nasłuch to `127.0.0.1:8765`; dostęp z sieci wymaga `--listen`, a adr
 | [**containers**](docs/modules/containers.md) | Docker: runtime, kontenery, logi, statystyki, zajętość dysku, sieci, zdarzenia             | 8 narzędzi  | `docker` + `/run/docker.sock`                  |
 | [**proxmox**](docs/modules/proxmox.md)       | Proxmox VE: węzeł, klaster/kworum, VM i kontenery, storage, zadania, aktualizacje, backupy | 10 narzędzi | `/etc/pve` + `pvesh`                           |
 | [**pbs**](docs/modules/pbs.md)               | Proxmox Backup Server: datastore'y, garbage collection, backupy, zadania, aktualizacje     | 8 narzędzi  | `/etc/proxmox-backup` + `proxmox-backup-debug` |
-| [**ceph**](docs/modules/ceph.md)             | Ceph (cephadm, Proxmox VE): stan klastra, OSD, pule, PG, CephFS; demony, dyski, crashe i logi tego hosta | 9 narzędzi (7 w trybie pełnym; `rgw_requests` na hostach z bramą RGW) | `/etc/pve/ceph.conf` lub `/var/lib/ceph`      |
+| [**ceph**](docs/modules/ceph.md)             | Ceph (cephadm, Proxmox VE): stan klastra, OSD, pule, PG, CephFS; demony, dyski, crashe i logi tego hosta; buckety S3, placementy i lifecycle RGW | 13 narzędzi (7 klastrowych w trybie pełnym; `rgw_requests` na hostach z bramą RGW; `rgw_buckets`, `rgw_placement`, `rgw_lifecycle` po `ceph.rgw_admin`) | `/etc/pve/ceph.conf` lub `/var/lib/ceph`      |
 | [**hardware**](docs/modules/hardware.md) | Sprzęt serwera: BMC przez IPMI (czujniki, rejestr zdarzeń, obudowa i zasilanie, FRU), dyski przez SMART (także za PERC), pamięć RAM z SMBIOS; tożsamość z DMI | 6 narzędzi (overview zawsze; sensors i events z BMC; disks i disk ze smartctl; memory z SMBIOS) | BMC (`/dev/ipmi0`) lub fizyczne dyski + `smartctl` |
 
 
-Wszystkie narzędzia działają w Tier 1 (tylko odczyt). Moduł ceph zakłada klucz `client.omnibusmcp` tylko do odczytu, co opisuje [dokumentacja modułu](docs/modules/ceph.md). Tier 2 funkcjonalności (restartowanie usług) będą określone dla poszczególnych modułów w fazie wdrażania. Konfiguracja modułów (auto-detekcja, jawna lista): [docs/modules/README.md](docs/modules/README.md).
+Wszystkie narzędzia działają w Tier 1 (tylko odczyt). Moduł ceph używa klucza `client.omnibusmcp` tylko do odczytu. Klucz tworzy administrator raz na klaster; bez niego moduł działa w widoku lokalnym (szczegóły: [dokumentacja modułu](docs/modules/ceph.md)). Narzędzia RGW (`rgw_buckets`, `rgw_placement`, `rgw_lifecycle`) działają przez `radosgw-admin` z kluczem administratora i są wyłączone domyślnie (`ceph.rgw_admin`). Tier 2 funkcjonalności (restartowanie usług) będą określone dla poszczególnych modułów w fazie wdrażania. Konfiguracja modułów (auto-detekcja, jawna lista): [docs/modules/README.md](docs/modules/README.md).
 
 Moduł hardware czyta sensory i rejestr zdarzeń BMC przez `ipmitool` (narzędzie z repozytorium dystrybucji) i wymaga dostępu do `/dev/ipmi0`, który `install` udostępnia usłudze na hostach z BMC. Na fizycznych serwerach z dyskami (SATA, SAS, NVMe, także za kontrolerem MegaRAID/PERC) czyta stan SMART narzędziem `smartctl` z pakietu `smartmontools`. Dostęp do dysków i kontrolera przyznaje ten sam drop-in; CAP_SYS_ADMIN tylko tam, gdzie SMART go wymaga, i można go wyłączyć w `config.yaml`. Moduły pamięci RAM (sloty, rozmiar, typ, prędkość, numery seryjne) `hardware_memory` czyta z tabel SMBIOS firmware'u, bez dodatkowych pakietów i uprawnień. Szczegóły: [moduł hardware](docs/modules/hardware.md).
 
@@ -108,7 +109,7 @@ Opcje skryptu: `--version vX.Y.Z`, `--install [parametry]`, `--help`; zmienne: `
 Każde wydanie zawiera statyczne binarki `omnibusmcp-linux-amd64` i `omnibusmcp-linux-arm64` oraz plik `SHA256SUMS`.
 
 ```bash
-VER=v0.9.0
+VER=v0.10.0
 ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
 
 BASE="https://github.com/PNT-Data-Center/omnibusmcp/releases/download/$VER"
@@ -117,7 +118,7 @@ curl -fsSLO "$BASE/SHA256SUMS"
 
 sha256sum -c --ignore-missing SHA256SUMS
 install -m 0755 "omnibusmcp-linux-$ARCH" /usr/local/bin/omnibusmcp
-omnibusmcp version            # omnibusmcp v0.9.0
+omnibusmcp version            # omnibusmcp v0.10.0
 omnibusmcp install            # dalej: docs/service.md
 ```
 
@@ -127,10 +128,10 @@ omnibusmcp install            # dalej: docs/service.md
 
 ```bash
 # Zainstaluj wydanie bezpośrednio przez Go (Go 1.25+)
-go install github.com/PNT-Data-Center/omnibusmcp/cmd/omnibusmcp@v0.9.0
+go install github.com/PNT-Data-Center/omnibusmcp/cmd/omnibusmcp@v0.10.0
 
 # Binarka zainstalowana w $GOPATH/bin/omnibusmcp (domyślnie ~/go/bin/)
-omnibusmcp version            # omnibusmcp v0.9.0
+omnibusmcp version            # omnibusmcp v0.10.0
 ```
 
 **Build ze źródeł z wersją**:
@@ -140,8 +141,8 @@ omnibusmcp version            # omnibusmcp v0.9.0
 git clone https://github.com/PNT-Data-Center/omnibusmcp.git
 cd omnibusmcp
 
-# Checkout wersji 0.9.0
-git checkout v0.9.0
+# Checkout wersji 0.10.0
+git checkout v0.10.0
 
 # Budowanie z wersją (pseudowersja z Git)
 CGO_ENABLED=0 go build -trimpath \
@@ -149,7 +150,7 @@ CGO_ENABLED=0 go build -trimpath \
   -o omnibusmcp ./cmd/omnibusmcp
 
 # Sprawdzenie wersji
-./omnibusmcp version          # omnibusmcp v0.9.0
+./omnibusmcp version          # omnibusmcp v0.10.0
 
 # Wyświetlenie dostępnych poleceń
 ./omnibusmcp --help
@@ -168,6 +169,8 @@ sudo omnibusmcp status
 ```
 
 Na serwerze z BMC `install` instaluje też pakiet `ipmitool` i udostępnia usłudze `/dev/ipmi0`, a na fizycznym serwerze z dyskami pakiet `smartmontools`; flaga `--no-packages` pomija instalację pakietów (szczegóły: [moduł hardware](docs/modules/hardware.md)).
+
+Na hostach Ceph klucz `client.omnibusmcp` jest opcjonalny: bez niego działa widok lokalny. Widok klastra wystarczy włączyć na jednym–dwóch hostach (zwykle z etykietą `_admin`). Klucz tworzy administrator, raz na klaster. `install` i `detect` podają polecenia dopasowane do instalacji (szczegóły: [zakładanie klucza](docs/modules/ceph.md#zakładanie-klucza)).
 
 Dostęp z sieci: `sudo omnibusmcp install --listen 192.0.2.10:8765`. Instalator włącza TLS i wypisuje instrukcję dla klientów (szczegóły: [Dostęp sieciowy i TLS](#dostęp-sieciowy-i-tls)).
 
@@ -285,6 +288,7 @@ ceph:
   keyring: ""       # klucz client.omnibusmcp; pusta: /etc/omnibusmcp/ceph.client.omnibusmcp.keyring, potem /etc/pve/priv/
   cluster: auto     # auto = pytaj klaster, gdy jest klucz; false = tylko widok lokalny (demony, crashe, logi)
   rgw_object_names: true  # rgw_requests: true = może pokazać nazwy obiektów (objects: true); false = nie pokazuje (surowe logi bez zmian)
+  rgw_admin: false  # true: rgw_buckets, rgw_placement, rgw_lifecycle przez radosgw-admin z kluczem administratora (tylko na jednym hoście)
 
 # Sprzęt (moduł hardware): ipmi = czytaj BMC, gdy host go ma; smart = czytaj SMART dysków;
 # smart_sys_admin = pozwól na CAP_SYS_ADMIN tam, gdzie SMART go wymaga (PERC, log NVMe). false wyłącza daną część

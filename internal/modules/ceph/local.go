@@ -288,6 +288,11 @@ func renderLocal(s site, units []unit, uErr error, osds []osdDevice, crashes []c
 	} else {
 		fmt.Fprintf(&b, "Cluster view: no, local view only: %s\n", s.LocalReason)
 	}
+	if s.RGWAdmin != "" {
+		fmt.Fprintf(&b, "RGW admin view: yes (%s, %s)\n", adminName, s.RGWAdmin)
+	} else if s.RGWAdminReason != "" && len(rgwDaemons(s)) > 0 {
+		fmt.Fprintf(&b, "RGW admin view: no: %s\n", s.RGWAdminReason)
+	}
 
 	b.WriteString("\nDaemons on this host:\n")
 	switch {

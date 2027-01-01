@@ -19,6 +19,8 @@ sudo ./omnibusmcp install --tier 1 --listen 192.0.2.10:8765 --allow-insecure-rem
 
 Jeśli plik konfiguracji już istnieje, `install` z `--listen`, `--tier`, `--modules` lub `--allow-insecure-remote` kończy się błędem, zamiast pominąć te ustawienia; `--force` zapisuje config od nowa (token zostaje).
 
+Na hoście Ceph w trybie lokalnym `install` na końcu wypisuje, czego brakuje do widoku klastra (klucz, polecenie `ceph`, `ceph.conf`) i jak to uzupełnić; klucza nie tworzy sam (szczegóły: [moduł ceph](modules/ceph.md#zakładanie-klucza)).
+
 ## Moduł hardware (BMC i dyski)
 
 Na hoście z kontrolerem zarządzania (BMC, np. iDRAC) albo na fizycznym serwerze z dyskami `install` przygotowuje dostęp modułu [hardware](modules/hardware.md) do czujników, rejestru zdarzeń i SMART dysków:

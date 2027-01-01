@@ -23,14 +23,15 @@ var testNow = time.Date(2026, 10, 9, 0, 0, 0, 0, time.UTC)
 func fakeHost(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	oldLib, oldConfs, oldKeys, oldPVE, oldSys := varLibCeph, defaultConfs, defaultKeyrings, pveConf, sysBlock
+	oldLib, oldConfs, oldKeys, oldPVE, oldSys, oldAdmin := varLibCeph, defaultConfs, defaultKeyrings, pveConf, sysBlock, adminKeyrings
+	adminKeyrings = []string{filepath.Join(root, "etc/ceph/ceph.client.admin.keyring")}
 	varLibCeph = filepath.Join(root, "var/lib/ceph")
 	defaultConfs = []string{filepath.Join(root, "etc/ceph/ceph.conf")}
 	defaultKeyrings = []string{filepath.Join(root, "etc/omnibusmcp/ceph.client.omnibusmcp.keyring"), filepath.Join(root, "etc/pve/priv/ceph.client.omnibusmcp.keyring")}
 	pveConf = filepath.Join(root, "etc/pve/ceph.conf")
 	sysBlock = filepath.Join(root, "sys/class/block")
 	t.Cleanup(func() {
-		varLibCeph, defaultConfs, defaultKeyrings, pveConf, sysBlock = oldLib, oldConfs, oldKeys, oldPVE, oldSys
+		varLibCeph, defaultConfs, defaultKeyrings, pveConf, sysBlock, adminKeyrings = oldLib, oldConfs, oldKeys, oldPVE, oldSys, oldAdmin
 	})
 	return root
 }
@@ -90,7 +91,7 @@ func TestDiscoverPVEAndLocalReasons(t *testing.T) {
 	write(t, filepath.Join(varLibCeph, "osd", "ceph-0", "keyring"), "")
 
 	s := discover(config.Ceph{Cluster: config.CephClusterAuto}, cliOK)
-	if s.Variant != VariantPVE || s.FSID != testFSID || s.Cluster || !strings.Contains(s.LocalReason, KeyCommand) {
+	if s.Variant != VariantPVE || s.FSID != testFSID || s.Cluster || !strings.Contains(s.LocalReason, keyCommand(pveKeyFile)) {
 		t.Fatalf("no key: %+v", s)
 	}
 	pveKey := filepath.Join(root, "etc/pve/priv/ceph.client.omnibusmcp.keyring")

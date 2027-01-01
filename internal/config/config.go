@@ -93,6 +93,10 @@ type Ceph struct {
 	// They are data of S3 clients; false keeps them out of this tool (raw
 	// log tools still show them).
 	RGWObjectNames bool `yaml:"rgw_object_names"`
+	// RGWAdmin lets the rgw_buckets, rgw_placement and rgw_lifecycle tools
+	// run a fixed list of radosgw-admin read commands with the key of
+	// client.admin found on this host. Off by default.
+	RGWAdmin bool `yaml:"rgw_admin"`
 }
 
 // Ceph.Cluster values.

@@ -7,7 +7,7 @@ Moduł pokazuje stan klastra Ceph i to, co dzieje się na konkretnym hoście. Dz
 
 **Autodetekcja**: konfiguracja klastra Proxmox VE (`/etc/pve/ceph.conf`) albo katalogi demonów w `/var/lib/ceph` (także brama `rgw.*`). Same pakiety klienckie (`ceph-common`, które bywają na każdym węźle Proxmoxa) nie włączają modułu.
 
-**Dostęp do klastra**: wyłącznie natywne polecenie `ceph` z kluczem **tylko do odczytu** `client.omnibusmcp` (`mon 'allow r'`, `mgr 'allow r'`). Moduł nie używa kluczy administratora, `cephadm shell` ani `pvesh`. Każde wywołanie ma limit czasu połączenia z monitorami (10 s).
+**Dostęp do klastra**: wyłącznie natywne polecenie `ceph` z kluczem **tylko do odczytu** `client.omnibusmcp` (`mon 'allow r'`, `mgr 'allow r'`). Moduł nie używa `cephadm shell` ani `pvesh`. Klucz administratora jest używany tylko przez narzędzia RGW, wyłączone domyślnie (patrz [Narzędzia RGW](#narzędzia-rgw-radosgw-admin)). Każde wywołanie ma limit czasu połączenia z monitorami (10 s).
 
 ## Tryby pracy
 
@@ -28,7 +28,9 @@ Klucz tworzy administrator **raz na klaster**, na węźle z kluczem administrato
 ceph auth get-or-create client.omnibusmcp mon 'allow r' mgr 'allow r' -o /etc/omnibusmcp/ceph.client.omnibusmcp.keyring
 ```
 
-Uprawnienia `mon r` i `mgr r` wystarczają do wszystkich zapytań modułu. Klucz nie pozwala niczego zmieniać w klastrze.
+Uprawnienia `mon r` i `mgr r` wystarczają do wszystkich zapytań klastra. Klucz nie pozwala niczego zmieniać w klastrze. Narzędzia RGW wymagają innego klucza (administratora), patrz [Narzędzia RGW](#narzędzia-rgw-radosgw-admin).
+
+Instalator (`omnibusmcp install`) klucza nie tworzy: to zmiana uprawnień w klastrze, więc decyzja należy do administratora. Na hoście Ceph, na którym widok klastra nie działa, `install` i `detect` podpowiadają, czego brakuje, i podają polecenia dopasowane do instalacji (poniżej).
 
 ### Proxmox VE (pveceph)
 
@@ -72,7 +74,7 @@ Klucz jest sekretem: nie wklejaj jego zawartości do czatu, zgłoszeń ani dokum
 
 ### Restart usługi
 
-Narzędzia klastrowe rejestrowane są przy starcie usługi. Po dodaniu klucza albo `ceph.conf` na hoście uruchom ponownie usługę:
+Narzędzia klastrowe i narzędzia RGW rejestrowane są przy starcie usługi. Po dodaniu klucza albo `ceph.conf` na hoście uruchom ponownie usługę:
 
 ```bash
 sudo systemctl restart omnibusmcp
@@ -96,6 +98,8 @@ ceph:
   cluster: auto
   # true: rgw_requests może pokazać nazwy obiektów (parametr objects); false: nie pokazuje.
   rgw_object_names: true
+  # true: rgw_buckets, rgw_placement i rgw_lifecycle działają przez radosgw-admin z kluczem administratora.
+  rgw_admin: false
 ```
 
 Ścieżki z konfiguracji mają pierwszeństwo przed ścieżkami domyślnymi. Wartość `cluster` inna niż `auto` albo `false` oraz ścieżka względna powodują błąd konfiguracji.
@@ -110,7 +114,7 @@ Wszystkie narzędzia są w Tier 1 (tylko odczyt).
 
 | Narzędzie | Co zwraca | Parametry |
 |-----------|-----------|-----------|
-| `ceph_local` | Instalacja (cephadm, pveceph, pakiety), demony tego hosta i stan ich jednostek systemd (failed, nieaktualne jednostki przeniesionych demonów), mapowanie OSD na dyski, crashe niewysłane do klastra, dostępność widoku klastra | — |
+| `ceph_local` | Instalacja (cephadm, pveceph, pakiety), demony tego hosta i stan ich jednostek systemd (failed, nieaktualne jednostki przeniesionych demonów), mapowanie OSD na dyski, crashe niewysłane do klastra, dostępność widoku klastra i narzędzi RGW (wiersz „RGW admin view”, z powodem, gdy są wyłączone) | — |
 | `ceph_logs` | Logi z tego hosta: pliki (pakiety) lub journal (cephadm). Źródło: `cluster` (log klastra, tylko na hoście z monitorem), `audit` (polecenia wykonane w klastrze, z zamaskowanymi sekretami) albo demon tego hosta (`osd.3`, `mon.a`). Poziom: `error`, `warn` (domyślnie), `info` (domyślnie dla `audit`: zmiany są zapisywane na poziomie info, odczyty na debug), `all`. | `source`, `level`, `lines` (domyślnie 100, max 1000), `grep` |
 | `rgw_requests` | Statystyka żądań S3 bramy RGW tego hosta z jej logu dostępu w journalu: liczby w przedziałach czasu, metody, kody odpowiedzi, ostatnie przyjęte i odrzucone PUT, najaktywniejsze konta i buckety; opcjonalnie najczęściej żądane obiekty z nazwami. Tylko cephadm z katalogiem `rgw.*`; bez klucza Ceph. Szczegóły: [statystyki żądań S3](#statystyki-żądań-s3-rgw_requests). | `user`, `bucket`, `since`, `until`, `method`, `status`, `interval` (`10m` domyślnie, `1h`), `objects` (`true`: z `user` lub `bucket`) |
 
@@ -125,6 +129,16 @@ Wszystkie narzędzia są w Tier 1 (tylko odczyt).
 | `ceph_daemons` | Wersje demonów wg typu (mieszane wersje oznaczone) oraz stan demonów. Z orkiestratorem cephadm: demony niedziałające (lub wszystkie) z hostem, stanem, wersją i czasem startu. Bez orkiestratora (np. Proxmox): monitory, menedżery, OSD i MDS z map klastra. | `type`, `host`, `state` (domyślnie: problemy, lub `all`), `limit` (domyślnie 50, max 500) |
 | `ceph_crashes` | Crashe zgłoszone do klastra (najnowsze pierwsze; `new` tylko niezarchiwizowane) oraz crashe, których ten host nie wysłał. Z `id`: wersja, asercja, sygnatura stosu i backtrace jednego crashe'a. | `id`, `new`, `limit` (domyślnie 30, max 300) |
 | `ceph_cephfs` | Systemy plików CephFS: pule, liczba klientów, demony MDS ze stanem (active, standby, replay...), ranga, tempo żądań, inody i capy. Brak aktywnego MDS oznacza niedostępny system plików. | — |
+
+### Widok RGW (`radosgw-admin`, po włączeniu `rgw_admin`)
+
+Te narzędzia działają przez klucz administratora, a nie przez `client.omnibusmcp` (zob. [Narzędzia RGW](#narzędzia-rgw-radosgw-admin)).
+
+| Narzędzie | Co zwraca | Parametry |
+|-----------|-----------|-----------|
+| `rgw_buckets` | Buckety: właściciel, placement, liczba obiektów, rozmiar netto (przed replikacją), limit bucketu i jego wykorzystanie, niedokończone uploady; suma na właściciela. Nie pokazuje podziału na klasy składowania ani limitów kont. | `bucket`, `owner`, `sort` (`size`, `objects`, `quota`, `uploads`, `name`), `limit` |
+| `rgw_placement` | Klasy składowania każdego placementu, pula danych, różnice między zone a zonegroup. Gdy działa też widok klastra (klucz `client.omnibusmcp`): klasa dysków z reguły CRUSH i zajętość puli; w przeciwnym razie napis, że są nieznane. | — |
+| `rgw_lifecycle` | Bez `bucket`: buckety z regułami, status i ostatni przebieg (1970-01-01 = przebiegu jeszcze nie było). Z `bucket`: reguły, a reguły usuwające dane są oznaczone `DELETES`. Z `gc: true`: kolejka GC, wpisy i obiekty według bucketu, bez nazw obiektów; może trwać do ok. minuty, a przerwany wynik jest oznaczony `INCOMPLETE`. | `bucket`, `gc` |
 
 Wszystkie wyniki są ograniczone rozmiarem wyjścia (`limits.max_output_bytes`). Na dużych klastrach narzędzia pokazują podsumowanie i tylko elementy z problemami; filtry (`host`, `state`, `type`, `pool`) i `limit` zawężają wynik.
 
@@ -200,7 +214,35 @@ Domyślnie nie zwraca nazw obiektów, query z adresu, User-Agent ani adresów kl
 - **403 bez przyczyny**: log nie podaje, dlaczego żądanie odrzucono. Kod 403 może oznaczać przekroczoną kwotę, brak uprawnień albo błędny podpis.
 - **Logi RGW w plikach** (`log_to_file`): narzędzie ich nie czyta. Gdy pliki logu bramy istnieją i są niepuste, wynik o tym wspomina.
 - **Bramy z pakietów** (nie cephadm) nie są obsługiwane; narzędzie nie jest wtedy rejestrowane.
-- **Statystyki z `radosgw-admin`** (zużycie i kwoty bucketów, liczba obiektów) nie są częścią tego narzędzia. Liczy wyłącznie żądania z logu dostępu.
+- **Zużycie i kwoty bucketów** nie są częścią tego narzędzia. Liczy wyłącznie żądania z logu dostępu; dane o bucketach są w [narzędziach RGW](#narzędzia-rgw-radosgw-admin).
+
+## Narzędzia RGW (`radosgw-admin`)
+
+Trzy narzędzia (`rgw_buckets`, `rgw_placement`, `rgw_lifecycle`) czytają dane bramy RGW przez `radosgw-admin`. Są **wyłączone domyślnie**, bo `radosgw-admin` nie działa z kluczem tylko do odczytu: każde jego polecenie poza `zone get` i `zonegroup get` przy starcie zapisuje obiekty inicjalizacyjne w puli `default.rgw.control`. Moduł używa więc klucza administratora. Zabezpieczenia i ryzyko opisuje [dokumentacja bezpieczeństwa](../security.md#klucz-administratora-narzędzia-rgw).
+
+**Włączanie**
+
+Narzędzia rejestrują się, gdy spełnione są wszystkie warunki:
+
+- `ceph.rgw_admin: true` w `config.yaml` (domyślnie `false`);
+- klucz administratora na tym hoście: `/etc/ceph/ceph.client.admin.keyring` (na Proxmox VE `/etc/pve/priv/ceph.client.admin.keyring`);
+- polecenie `radosgw-admin` (pakiet `ceph-common`; na hoście cephadm: `cephadm install ceph-common`) i konfiguracja klastra jak dla reszty modułu;
+- `ceph.cluster` nie jest `false` (ta wartość wyłącza też te narzędzia).
+
+```yaml
+ceph:
+  rgw_admin: true   # tylko na jednym hoście z kluczem administratora
+```
+
+Włączaj to na jednym hoście, który ma klucz administratora. Po zmianie zrestartuj usługę (`sudo systemctl restart omnibusmcp`). Gdy warunki nie są spełnione, narzędzia się nie rejestrują, a wiersz „RGW admin view” w `ceph_local` podaje powód.
+
+**Uwagi**
+
+- Każde ręczne użycie `radosgw-admin` na tym hoście wykonuje tę samą inicjalizację. Przy `gc: true` nie zmienia to istniejącej kolejki GC.
+- Zapytania idą jedno naraz, a wyniki są w pamięci podręcznej przez 60 s.
+- **Przebieg lifecycle co drugi dzień**: Ceph 18.2 uruchamia lifecycle raz na dobę o stałej godzinie, ale pomija przebieg, gdy od końca poprzedniego nie minęły ponad 24 godziny. W praktyce przebieg bywa więc co drugi dzień, a reguły działają do doby później. `rgw_lifecycle` opisuje przebieg starszy niż doba, a starszy niż dwie doby oznacza `LATE`.
+- **Wspólna pula**: gdy kilka klas lub placementów używa jednej puli, `rgw_placement` podaje w każdym wierszu zajętość całej puli. Tych wartości nie należy sumować.
+- Pola z sekretami (`system_key` w zone, dane dostępowe warstw chmurowych w zonegroup) nie są zwracane ani zapamiętywane.
 
 ## Maskowanie w logach
 
@@ -241,8 +283,8 @@ Progi zapełnienia OSD (nearfull, backfillfull, full) pochodzą z ustawień klas
 - **cephadm nie zapisuje domyślnie logu klastra** ani do journala monitora, ani do pliku (log audytu w journalu jest). Aby `source: cluster` działało, włącz zapis do pliku na hostach z monitorem: `ceph config set mon mon_cluster_log_to_file true`; moduł czyta wtedy `/var/log/ceph/<fsid>/ceph.log`. Instalacje pakietowe (Proxmox VE) zapisują `ceph.log` domyślnie.
 - **`ceph log last` nie jest używane**: w wydaniach reef i tentacle zwraca pustą listę, więc logi czytane są lokalnie (pliki lub journal).
 - **Maskowanie sekretów** w logu audytu: klucze Ceph (`AQ…`), pola `password`, `secret`, `token` oraz wartości `config-key set` i `config set` dla kluczy o nazwach zawierających `pass`, `secret`, `token`, `key` lub `cred`.
-- **Restart po zmianie klucza lub konfiguracji**: tryb (pełny lub lokalny) ustala się przy starcie usługi. Dodanie klucza wymaga `sudo systemctl restart omnibusmcp`.
-- **Tylko odczyt**: moduł nie restartuje demonów ani nie zmienia klastra. Restart demonów Ceph to przyszłe narzędzie Tier 2.
+- **Restart po zmianie klucza lub konfiguracji**: tryb (pełny lub lokalny) ustala się przy starcie usługi. Dodanie klucza albo zmiana `rgw_admin` wymaga `sudo systemctl restart omnibusmcp`.
+- **Tylko odczyt**: moduł nie restartuje demonów ani nie zmienia klastra. Restart demonów Ceph to przyszłe narzędzie Tier 2. Narzędzia RGW używają klucza administratora; granicę tylko do odczytu pilnuje kod (zamknięta lista poleceń), a nie Ceph.
 - **Cache i limity**: identyczne zapytania do klastra są współdzielone przez 10 s, a równolegle działają najwyżej 3 wywołania `ceph`. Wiele hostów i agentów pytających naraz nie przeciąża monitorów.
 - **Awaria programu `ceph`**: gdy klient `ceph` zakończy się sygnałem (np. „free(): invalid pointer” na Ceph 18.2.1, rzadko), moduł powtarza polecenie raz. Jeśli awaria wystąpi ponownie, wynik to błąd wskazujący na program kliencki, a nie na klaster. Przekroczenie czasu i zwykłe błędy nie są powtarzane.
 - **Wersje**: jako przetestowane oznaczone są Ceph 18.2 (reef, cephadm) i 20.2 (tentacle, Proxmox VE 9.2); inną wersję `version` w `health_summary` pokazuje jako jeszcze nieprzetestowaną. `rgw_requests` i maskowanie query w logach bramy sprawdzono na działającej bramie z Ceph 18.2.1: liczby żądań zgadzały się z niezależnym zliczeniem. Podział na klasy dysków w `ceph_osds` sprawdzono na danych z działającego klastra 18.2.1.

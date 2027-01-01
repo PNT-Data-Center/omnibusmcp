@@ -280,9 +280,38 @@ func runInstall(args []string) error {
 	}
 	if tlsCfg != nil {
 		fmt.Println()
-		return printClientSetup(tlsCfg, "")
+		if err := printClientSetup(tlsCfg, ""); err != nil {
+			return err
+		}
+	}
+	// The installation is complete; failing to work out hints is no error.
+	if cfg, err := loadInstalledConfig(cfgPath); err == nil {
+		env := &registry.Env{Cfg: cfg, Exec: executor.New(cfg.Limits.CommandTimeout, cfg.Limits.MaxOutputBytes)}
+		if ds, err := modules.Resolve(context.Background(), env, cfg); err == nil {
+			fmt.Print(hintText(env, ds))
+		}
 	}
 	return nil
+}
+
+// hintText lists what an administrator can still set up for the enabled
+// modules, "" when there is nothing.
+func hintText(env *registry.Env, ds []modules.Detection) string {
+	var b strings.Builder
+	for _, d := range ds {
+		h, ok := d.Module.(registry.Hinter)
+		if !ok || !d.Enabled {
+			continue
+		}
+		for i, line := range h.Hints(env) {
+			if i == 0 {
+				b.WriteString("\n" + ui.Label(d.Module.Name(), 9) + ui.Yellow(line) + "\n")
+				continue
+			}
+			b.WriteString(strings.Repeat(" ", 9) + line + "\n")
+		}
+	}
+	return b.String()
 }
 
 func runUninstall(args []string) error {
@@ -326,6 +355,7 @@ func runDetect(args []string) error {
 	for _, n := range notes {
 		fmt.Println(ui.Dim(n))
 	}
+	fmt.Print(hintText(env, ds))
 	return nil
 }
 

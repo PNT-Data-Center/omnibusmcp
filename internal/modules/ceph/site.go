@@ -22,8 +22,8 @@ const (
 var (
 	defaultConfs    = []string{"/etc/ceph/ceph.conf"}
 	defaultKeyrings = []string{
-		"/etc/omnibusmcp/ceph.client.omnibusmcp.keyring",
-		"/etc/pve/priv/ceph.client.omnibusmcp.keyring",
+		keyFile,
+		pveKeyFile,
 	}
 	varLibCeph = "/var/lib/ceph"
 	pveConf    = "/etc/pve/ceph.conf"
@@ -34,9 +34,6 @@ var (
 
 // clientName is the read-only key the module authenticates with.
 const clientName = "client.omnibusmcp"
-
-// KeyCommand creates the key; it is shown where the key is missing.
-const KeyCommand = `ceph auth get-or-create client.omnibusmcp mon 'allow r' mgr 'allow r' -o /etc/omnibusmcp/ceph.client.omnibusmcp.keyring`
 
 // site describes the Ceph installation on this host.
 type site struct {
@@ -49,6 +46,15 @@ type site struct {
 	// LocalReason says why it shows only this host.
 	Cluster     bool
 	LocalReason string
+
+	// RGWAdmin is the client.admin keyring for radosgw-admin, "" when the
+	// RGW admin view is off; RGWAdminReason says why.
+	RGWAdmin       string
+	RGWAdminReason string
+
+	wantKeyring  string // ceph.keyring from the configuration, "" for the defaults
+	adminKeyring string // client.admin keyring, used only with ceph.rgw_admin
+	unread       bool   // the configuration files did not answer
 }
 
 var fsidRe = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
@@ -96,7 +102,8 @@ func hasDaemonData() bool {
 func discover(cfg config.Ceph, lookPath func(string) error) site {
 	var s site
 	if !withinFSTimeout(func() { s = discoverFS(cfg) }) {
-		return site{LocalReason: "configuration files did not answer within " + fsTimeout.String() + " (is /etc/pve hung?)"}
+		reason := "configuration files did not answer within " + fsTimeout.String() + " (is /etc/pve hung?)"
+		return site{unread: true, LocalReason: reason, RGWAdminReason: reason}
 	}
 	s.CLI = lookPath("ceph") == nil
 	switch {
@@ -107,15 +114,29 @@ func discover(cfg config.Ceph, lookPath func(string) error) site {
 	case s.Conf == "":
 		s.LocalReason = "no ceph.conf found"
 	case s.Keyring == "":
-		s.LocalReason = "no " + clientName + " keyring; to see the cluster from this host, on a host with the admin key run: " + KeyCommand + " and copy the file here"
+		s.LocalReason = s.keyReason()
 	default:
 		s.Cluster = true
+	}
+	switch {
+	case !cfg.RGWAdmin:
+		s.RGWAdminReason = "ceph.rgw_admin is not enabled in the OmnibusMCP configuration"
+	case !cfg.ClusterView():
+		s.RGWAdminReason = "ceph.cluster is false in the OmnibusMCP configuration"
+	case lookPath("radosgw-admin") != nil:
+		s.RGWAdminReason = "radosgw-admin is not installed (package ceph-common)"
+	case s.Conf == "":
+		s.RGWAdminReason = "no ceph.conf found"
+	case s.adminKeyring == "":
+		s.RGWAdminReason = "no client.admin keyring on this host (" + strings.Join(adminKeyrings, ", ") + ")"
+	default:
+		s.RGWAdmin = s.adminKeyring
 	}
 	return s
 }
 
 func discoverFS(cfg config.Ceph) site {
-	s := site{Variant: VariantNative}
+	s := site{Variant: VariantNative, wantKeyring: cfg.Keyring}
 	fsids := cephadmFSIDs()
 	switch {
 	case len(fsids) > 0:
@@ -158,6 +179,12 @@ func discoverFS(cfg config.Ceph) site {
 	for _, k := range keyrings {
 		if exists(k) {
 			s.Keyring = k
+			break
+		}
+	}
+	for _, k := range adminKeyrings {
+		if cfg.RGWAdmin && exists(k) {
+			s.adminKeyring = k
 			break
 		}
 	}

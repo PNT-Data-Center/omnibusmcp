@@ -5,7 +5,9 @@
 //   - cluster view: health, monitors, OSDs, pools, PGs... queried with the
 //     read-only key client.omnibusmcp (mon 'allow r' mgr 'allow r');
 //   - local view, always: this host's daemons, OSD devices, unposted crash
-//     reports and logs.
+//     reports and logs;
+//   - RGW admin view, only with ceph.rgw_admin: true: buckets, placement and
+//     lifecycle, read with radosgw-admin and the administrator's key.
 //
 // A host without the key (or with ceph.cluster: false) offers the local
 // view only. All tools are read-only (tier 1).
@@ -82,6 +84,27 @@ func (m *Module) Tools(env *registry.Env) []registry.Tool {
 				out, err := m.rgwRequestsTool(ctx, env, in)
 				return limit(out), err
 			}))
+	}
+	if m.site(env).RGWAdmin != "" {
+		tools = append(tools,
+			registry.NewTool("rgw_buckets", "S3 buckets",
+				"S3 buckets of the whole cluster (Ceph Object Gateway) with owner account, size, object count, unfinished multipart uploads, bucket limit and how much of it is used, placement; and sums per account. Sizes are net, before replication, and not split by storage class. Account limits are not shown. Filters: bucket, owner; sort: size, objects, quota, uploads, name; limit.",
+				ro, true, func(ctx context.Context, in rgwBucketsInput) (string, error) {
+					out, err := m.rgwBucketsTool(ctx, env, in)
+					return limit(out), err
+				}),
+			registry.NewTool("rgw_placement", "S3 placement and storage classes",
+				"Where S3 data goes: storage classes of every placement target, their data pools, device class (ssd, hdd) and usage of the pools, index pools, and differences between zone and zonegroup that make a class unusable. Device class and usage need the cluster view on this host.",
+				ro, true, func(ctx context.Context, in noInput) (string, error) {
+					out, err := m.rgwPlacementTool(ctx, env, in)
+					return limit(out), err
+				}),
+			registry.NewTool("rgw_lifecycle", "S3 lifecycle and garbage collection",
+				"S3 lifecycle: buckets that have rules, with status and last run; with bucket: its rules, those that delete data marked DELETES, and moves between storage classes. With gc=true: size of the garbage collection queue per bucket (slow, up to a minute; a result marked INCOMPLETE is a minimum).",
+				ro, true, func(ctx context.Context, in rgwLifecycleInput) (string, error) {
+					out, err := m.rgwLifecycleTool(ctx, env, in)
+					return limit(out), err
+				}))
 	}
 	if !m.site(env).Cluster {
 		return tools
